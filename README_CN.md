@@ -206,12 +206,12 @@ Cute-Partner 通过角色窗口呈现对话、记忆和任务进度。角色显�
 <table align="center">
   <tr><th width="50%">1.0.1 · 原版</th><th width="50%">1.1.0 · B-r01</th></tr>
   <tr>
-    <td align="center"><img src="docs/media/character-pointer.gif" alt="原版角色跟随鼠标转头" width="240"></td>
-    <td align="center"><img src="docs/media/character-motion.gif" alt="B-r01 依次回应点脸、两侧耳鳍和尾巴" width="252"></td>
+    <td align="center"><img src="docs/media/character-pointer.gif" alt="跟随鼠标转头" width="240"></td>
+    <td align="center"><img src="docs/media/character-motion.gif" alt="依次回应点脸、两侧耳鳍和尾巴" width="252"></td>
   </tr>
   <tr>
-    <td align="center"><em>图 5 – 1.0.1 原版的视线跟随与转头</em></td>
-    <td align="center"><em>图 6 – B-r01 的脸部、耳鳍与尾巴互动</em></td>
+    <td align="center"><em>图 5 – 视线跟随与转头</em></td>
+    <td align="center"><em>图 6 – 脸部、耳鳍与尾巴互动</em></td>
   </tr>
 </table>
 
