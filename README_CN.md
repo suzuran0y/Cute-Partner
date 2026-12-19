@@ -9,7 +9,7 @@
 [![Codex](https://img.shields.io/badge/OpenAI-Codex-27272A)](docs/codex-pet.md)
 
 [🇨🇳 中文](README_CN.md) | [🇺🇸 English](README.md)<br>
-🚀 最新更新（持续更新）：[v1.1.0 — 2026-12-19](https://github.com/suzuran0y/Cute-Partner/issues/1)
+🚀 最新更新（活着）：[v1.1.0 — 2026-12-19](https://github.com/suzuran0y/Cute-Partner/issues/1)
 
 **一位住在 Windows 桌面的 Live2D 伙伴。** 和哦鲸鲸聊聊天，记下重要的小事，或把手头的资料交给她整理。休息时，挑一首歌让她唱给你听。
 
