@@ -8,7 +8,8 @@
 [![Harness](https://img.shields.io/badge/DeepSeek-%20Harness-536DFE)](#sec12)
 [![Codex](https://img.shields.io/badge/OpenAI-Codex-27272A)](docs/codex-pet.md)
 
-[🇨🇳 中文](README_CN.md) | [🇺🇸 English](README.md)
+[🇨🇳 中文](README_CN.md) | [🇺🇸 English](README.md)<br>
+🚀 最新更新（持续更新）：[v1.1.0 — 2026-12-19](https://github.com/suzuran0y/Cute-Partner/issues/1)
 
 **一位住在 Windows 桌面的 Live2D 伙伴。** 和哦鲸鲸聊聊天，记下重要的小事，或把手头的资料交给她整理。休息时，挑一首歌让她唱给你听。
 
@@ -528,7 +529,7 @@ Windows 系统朗读可直接使用。麦克风识别依赖 Harness 桌面版及
 **适用范围**　插件用于在 Harness 会话中检查、安装和启动桌宠。v1.1.0 插件要求 Harness `0.2.1-rc.2`。若版本不匹配或没有“发现”页，请改用 [3.2.1. 下载 Windows 版](#sec321)。桌宠的模型连接仍需按 [3.2.4. 配置 Harness](#sec324) 单独验证。
 
 1. 在 Harness 的“插件”页打开“实验性插件 → 更多”，启用“自定义插件市场”。[该版本的市场](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/experimental/plugin-market-bundle/README.zh.md) 默认关闭，只显示用户添加的索引。
-2. 进入“插件 → 发现 → 添加索引源”。已有索引时，从市场菜单打开“管理索引源”。将以下地址填入“索引 URL”并添加。索引指向 v1.1.0 标签，发布后可用。
+2. 进入“插件 → 发现 → 添加索引源”。已有索引时，从市场菜单打开“管理索引源”。将以下地址填入“索引 URL”并添加。该索引对应 v1.1.0。
 
    ```text
    https://raw.githubusercontent.com/suzuran0y/Cute-Partner/v1.1.0/integrations/harness/market-index.json

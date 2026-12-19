@@ -8,7 +8,8 @@
 [![Harness](https://img.shields.io/badge/DeepSeek-%20Harness-536DFE)](#sec12)
 [![Codex](https://img.shields.io/badge/OpenAI-Codex-27272A)](docs/codex-pet_EN.md)
 
-[🇺🇸 English](README.md) | [🇨🇳 中文](README_CN.md)
+[🇺🇸 English](README.md) | [🇨🇳 中文](README_CN.md)<br>
+🚀 Latest Update (ongoing): [v1.1.0 — 2026-12-19](https://github.com/suzuran0y/Cute-Partner/issues/1)
 
 **A Live2D companion for your Windows desktop.** Chat with 哦鲸鲸, save a memory or ask her to sort through your notes. When you take a break, pick a song for her to sing.
 
@@ -530,7 +531,7 @@ Windows system speech is available immediately. Microphone input requires the Ha
 **Compatibility**　The plugin checks, installs, and launches the desktop app from Harness. The v1.1.0 plugin requires Harness `0.2.1-rc.2`. For a different version or a missing Discover tab, use [3.2.1. Download for Windows](#sec321). Verify the model connection separately using [3.2.4. Configure Harness](#sec324).
 
 1. Open **Plugins → Experimental plugins → More** in Harness and enable **Custom plugin markets**. [This version](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/experimental/plugin-market-bundle/README.md) disables the market by default. Discover shows only the indexes added by the user.
-2. Select **Plugins → Discover → Add index source**. If an index is already configured, manage sources from the market menu. Enter the following address under **Index URL**. This URL resolves after the v1.1.0 tag is published.
+2. Select **Plugins → Discover → Add index source**. If an index is already configured, manage sources from the market menu. Enter the following address under **Index URL**. This index points to v1.1.0.
 
    ```text
    https://raw.githubusercontent.com/suzuran0y/Cute-Partner/v1.1.0/integrations/harness/market-index.json
