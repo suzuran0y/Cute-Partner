@@ -5,9 +5,12 @@ $ErrorActionPreference = 'Stop'
 $taskRoot = $PSScriptRoot
 try {
     if (-not $NodePath) {
-        $taskNode = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue
-        if ($taskNode) { $NodePath = $taskNode.Source }
-        else { $NodePath = Join-Path $taskRoot 'node_modules\electron\dist\electron.exe' }
+        $bundled = Join-Path $taskRoot 'node_modules\electron\dist\electron.exe'
+        if (Test-Path -LiteralPath $bundled -PathType Leaf) { $NodePath = $bundled }
+        else {
+            $taskNode = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue
+            if ($taskNode) { $NodePath = $taskNode.Source }
+        }
     }
     if (-not $NodePath -or -not (Test-Path -LiteralPath $NodePath -PathType Leaf)) {
         throw 'The runtime is missing. Complete the base installation described in README section 3.3.'

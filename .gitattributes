@@ -1,0 +1,13 @@
+# Preserve bytes of the audited assets and the reaction binding inputs on Windows.
+characters/default/model/** -text
+characters/default/web/sdk/live2dcubismcore.min.js -text
+characters/default/web/b-r01*.js -text
+apps/desktop/assets/** -text
+*.moc3 binary
+*.png binary
+*.wav binary
+*.pt binary
+*.gif binary
+*.ico binary
+*.mp4 binary
+*.cmd text eol=crlf

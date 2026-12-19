@@ -45,7 +45,7 @@ class CosyVoiceModule extends EventEmitter {
     this.error = ''; this.errorCode = null; this.publish(); if (enabled && selection === 'cosyvoice3') this.preload(); return this.state();
   }
   preload() {
-    if (!this.keepWarm || this.selection !== 'cosyvoice3' || this.closed) return Promise.resolve();
+    if (!this.keepWarm || this.selection !== 'cosyvoice3' || this.closed || this.warmSuspended) return Promise.resolve();
     if (this.child && !this.child.invalid && this.phase === 'ready' && this.preparedProfile === this.profileId) return Promise.resolve();
     if (this.warming) return this.warming;
     const version = this.configVersion, profileId = this.profileId; this.recoveryAttempt = 0;
@@ -66,6 +66,8 @@ class CosyVoiceModule extends EventEmitter {
     })(); return this.warming;
   }
   rewarm() { clearTimeout(this.rewarmTimer); if (this.keepWarm && this.selection === 'cosyvoice3' && !this.closed) { this.rewarmTimer = setTimeout(() => void this.preload(), 100); this.rewarmTimer.unref?.(); } }
+  async suspendWarmup() { this.warmSuspended = true; this.configVersion++; clearTimeout(this.rewarmTimer); await this.stop(); }
+  resumeWarmup() { this.warmSuspended = false; this.rewarm(); }
   async createProfile(profileId) {
     if (!this.keepWarm || this.selection !== 'cosyvoice3') throw Error('请先开启语音并选择CosyVoice3音色');
     const version = this.configVersion; await this.preload();

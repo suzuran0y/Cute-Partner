@@ -172,47 +172,6 @@
       "changesTaskState": false
     },
     {
-      "id": "gesture.greet",
-      "label": "招手",
-      "type": "one_shot",
-      "file": "model/motions/greet.motion3.json",
-      "durationSeconds": 2.4,
-      "parameters": [
-        "ParamArmLiftL",
-        "ParamHandOpenL",
-        "ParamHandWaveL",
-        "ParamAngleZ"
-      ],
-      "occupancy": [
-        "head",
-        "left_arm"
-      ],
-      "internal": false,
-      "status": "native_bound_candidate",
-      "userAccepted": false,
-      "entrySeconds": 0.12,
-      "interruptExitSeconds": 0.22,
-      "interruptible": true,
-      "returnTo": "current_state_and_follow",
-      "blockedStates": [
-        "working",
-        "waiting",
-        "error",
-        "cancelled"
-      ],
-      "requiresFreeHand": true,
-      "compatibleExpressions": [
-        "neutral",
-        "friendly",
-        "focused",
-        "curious",
-        "concerned",
-        "happy"
-      ],
-      "requiresConfirmedEvent": false,
-      "changesTaskState": false
-    },
-    {
       "id": "interaction.tap",
       "label": "点击回应",
       "type": "one_shot",

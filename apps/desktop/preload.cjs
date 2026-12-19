@@ -2,9 +2,15 @@
 const { contextBridge, ipcRenderer } = require('electron');
 function subscribe(channel, callback) { const listener = (_, value) => callback(value); ipcRenderer.on(channel, listener); return () => ipcRenderer.removeListener(channel, listener); }
 contextBridge.exposeInMainWorld('desktop', {
+  getReactions: () => ipcRenderer.invoke('host:reaction-query'),
+  reactionCommand: input => ipcRenderer.invoke('host:reaction-command',input),
+  reactionReport: input => ipcRenderer.send('host:reaction-report',input),
+  onReaction: callback => subscribe('host:reaction',callback),
   showPet: () => ipcRenderer.invoke('host:show-pet'),
   showPanel: () => ipcRenderer.invoke('host:show-panel'),
   openDebug: () => ipcRenderer.invoke('host:open-debug'),
+  getConversationModels: () => ipcRenderer.invoke('host:conversation-models'),
+  setConversationModel: model => ipcRenderer.invoke('host:conversation-model', model),
   openReader: () => ipcRenderer.invoke('host:reader-open'),
   getDraft: () => ipcRenderer.invoke('host:draft-query'),
   saveDraft: text => ipcRenderer.invoke('host:draft-save', text),
@@ -92,6 +98,14 @@ contextBridge.exposeInMainWorld('desktop', {
   reportHeadAnchor: value => ipcRenderer.send('host:head-anchor', value),
   onCloudGeometry: callback => subscribe('host:cloud-geometry', callback),
   onPresence: callback => subscribe('host:presence', callback),
+  setPresenceStatusVisible: value => ipcRenderer.invoke('host:presence-status-visibility', value),
+  getSinging: () => ipcRenderer.invoke('host:singing-query'),
+  singingInvitation: value => ipcRenderer.invoke('host:singing-invitation', value),
+  singingCommand: value => ipcRenderer.invoke('host:singing-command', value),
+  singingPlayer: value => ipcRenderer.invoke('host:singing-player', value),
+  onSinging: callback => subscribe('host:singing', callback),
+  onSingingAudio: callback => subscribe('host:singing-audio', callback),
+  onPresenceStatusVisible: callback => subscribe('host:presence-status-visibility', callback),
   onLifecycle: callback => subscribe('host:lifecycle', callback),
   onPointer: callback => subscribe('host:pointer', callback),
   onMode: callback => { const listener = (_, mode) => callback(mode); ipcRenderer.on('host:mode', listener); return () => ipcRenderer.removeListener('host:mode', listener); }

@@ -1,9 +1,8 @@
 <a id="top"></a>
-<img align="right" src="apps/desktop/assets/character-icon.png" alt="Cute-Partner application icon" width="80">
 
 # Cute-Partner
 
-[![Version](https://img.shields.io/badge/version-1.0.1-black)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-black)](CHANGELOG.md)
 [![Live2D](https://img.shields.io/badge/Live2D-Cubism-FF6699)](#sec54)
 [![SQLite](https://img.shields.io/badge/memory-SQLite-003B57)](#sec22)
 [![Harness](https://img.shields.io/badge/DeepSeek-%20Harness-536DFE)](#sec12)
@@ -11,30 +10,18 @@
 
 [🇺🇸 English](README.md) | [🇨🇳 中文](README_CN.md)
 
-**Cute-Partner is a desktop companion for conversation and working together.**
-
-She brings the model and its tools into a character you can talk to. Give her a task, answer her questions when a decision is needed, or simply enjoy her company on your desktop.
-
-The project currently uses DeepSeek Harness as its backend framework. Its default character is the whale girl **哦鲸鲸**:
-
-Codex currently has basic desktop pet support for the character. Further development is planned.
+**A Live2D companion for your Windows desktop.** Chat with 哦鲸鲸, save a memory or ask her to sort through your notes. When you take a break, pick a song for her to sing.
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/media/character-pointer.gif" alt="The default character responding to mouse movements in a real Live2D recording" width="280"></td>
-    <td align="center"><img src="docs/media/character-codex-pet.gif" alt="Jump animation preview of the Codex desktop pet" width="280"></td>
+    <td align="center" width="50%"><img src="docs/media/b-r01-pointer.gif" alt="Her eyes and head follow the pointer as it circles her. She blinks and swishes her tail." width="252"></td>
+    <td align="center" width="50%"><img src="docs/media/character-codex-pet.gif" alt="Codex pet jumping" width="280"></td>
   </tr>
   <tr>
-    <td align="center"><em>Figure 1.1 - Interacting with the mouse</em></td>
-    <td align="center"><em>Figure 1.2 - Codex desktop pet</em></td>
+    <td align="center"><em>Figure 1 – Live2D character</em></td>
+    <td align="center"><em>Figure 2 – Codex pet</em></td>
   </tr>
 </table>
-
-> Recommended reading order: ① [Project Overview](#sec1) → ② [Installation](#sec3) → ③ [Using Cute-Partner](#sec4).  
-> To use her as a Codex desktop pet, see the [Codex guide](docs/codex-pet_EN.md).<br>
-> For further development, see [Development and Extension](#sec5).
-
-The current interface and screenshots use Chinese. This guide includes the original UI labels and confirmation text where needed to help you find the right controls.
 
 ---
 
@@ -45,18 +32,20 @@ The current interface and screenshots use Chinese. This guide includes the origi
   - [1.2. Architecture](#sec12)
   - [1.3. Use Cases](#sec13)
 - [2. Features](#sec2)
-  - [2.1. Desktop Character](#sec21)
+  - [2.1. Character Design](#sec21)
   - [2.2. Persona and Memory](#sec22)
   - [2.3. Projects and Tasks](#sec23)
   - [2.4. Structured Interaction](#sec24)
   - [2.5. Personal Data](#sec25)
-  - [2.6. Food Budget and Usage](#sec26)
+  - [2.6. Food Budget](#sec26)
   - [2.7. Voice](#sec27)
+  - [2.8. Singing](#sec28)
 - [3. Installation](#sec3)
   - [3.1. Project Structure](#sec31)
   - [3.2. Prerequisites](#sec32)
   - [3.3. Base Installation](#sec33)
   - [3.4. Optional Voice Components](#sec34)
+  - [3.5. Singing components](#sec35)
 - [4. Using Cute-Partner](#sec4)
   - [4.1. Your First Conversation](#sec41)
   - [4.2. Character Interface](#sec42)
@@ -82,9 +71,9 @@ The current interface and screenshots use Chinese. This guide includes the origi
 
 ## 1. Project Overview [⌃](#top)
 
-Graphical agent tools make working with models more intuitive. Cute-Partner adds a character, a voice, and persistent memory to that experience, bringing conversation and collaboration into everyday desktop companionship.
+Cute-Partner combines a Live2D desktop character, voice, and persistent memory on Windows. It supports conversation and task execution.
 
-Talk about your day, share your preferences, give her work to do, and review her questions and results. The project begins with a simple wish: a desktop companion who gradually gets to know you and feels as though she has a personality of her own.
+The character window displays short replies, progress, and approval requests. The reader retains the full conversation and results. The Notebook manages the persona, user data, and permissions.
 
 ---
 
@@ -149,7 +138,7 @@ The project has three layers: **character interaction**, **desktop application**
 
 The design is modular. The base application provides character rendering, memory, projects, and personal data management. Local speech recognition and natural speech resources can be added as needed.
 
-DeepSeek Harness is the currently supported backend framework. Cute-Partner manages its own windows, data, and user interaction; Harness provides independent sessions and tool execution in the background. After the initial account and runtime setup, everyday interaction happens through the character, without switching to the Harness chat interface to operate the model.
+Cute-Partner uses DeepSeek Harness for model sessions and tool calls. Display and pointer interactions work without an account. For chat and tasks, see [3.2.4. Configure Harness](#sec324).
 
 Developers can extend character resources, speech, tools, or model adapters along the existing module boundaries. Source entry points and interfaces are covered in [5. Development and Extension](#sec5).
 
@@ -159,7 +148,7 @@ Developers can extend character resources, speech, tools, or model adapters alon
 
 ### 1.3. Use Cases [⌃](#top)
 
-She can keep you company and help with work when you need her.
+The desktop application supports personal conversations and work sessions.
 
 <table>
 <tr>
@@ -167,24 +156,22 @@ She can keep you company and help with work when you need her.
 <th width="50%">Work assistant</th>
 </tr>
 <tr>
-<td align="center" valign="top"><img src="docs/media/scenario-companionship.png" alt="Scene illustration: the character reading with a cup of tea" width="300"></td>
-<td align="center" valign="top"><img src="docs/media/scenario-work-assistant.png" alt="Scene illustration: the character helping at a computer" width="300"></td>
+<td align="center" valign="top"><img src="docs/media/scenario-companionship.png" alt="Scene illustration: the character reading with a cup of tea" width="300"><br><em>Figure 3 – Everyday conversation</em></td>
+<td align="center" valign="top"><img src="docs/media/scenario-work-assistant.png" alt="Scene illustration: the character helping at a computer" width="300"><br><em>Figure 4 – Work assistance</em></td>
 </tr>
 <tr>
 <td valign="top">
-<p><strong>Get to know each other through the little things.</strong></p>
-<p>Chat during a break, share your favorite things, or discuss weekend plans. She can respond using your saved persona and relevant memories. Short replies appear in the cloud bubble; longer content stays in the conversation reader, “和她聊聊”.</p>
-<p>Text conversation works on its own. Add the local voice components when you want to talk by voice.</p>
+<p><strong>Conversation and personalization</strong></p>
+<p>Replies take the saved persona and relevant memories into account. The cloud displays a summary and the reader shows the full response.</p>
+<p>Text input is available by default. Optional speech components support microphone input and spoken replies.</p>
 </td>
 <td valign="top">
-<p><strong>Give her a concrete task and work through it together.</strong></p>
-<p>Ask her to organize files, draft content, or handle work in your workspace. Answer questions and make decisions through the cloud bubble. During execution, you can request a stop and review tool results and the actual files.</p>
-<p>Ongoing goals can become saved projects, keeping plans, to-dos, and decisions together for your next conversation.</p>
+<p><strong>Task execution and approvals</strong></p>
+<p>The character can organize files, draft content, and run tasks within the selected scope. The interface displays questions and requests for approval. Users can interrupt a task or review the output.</p>
+<p>Project drawers retain plans, decisions, and pending actions across sessions.</p>
 </td>
 </tr>
 </table>
-
-<p align="center"><em>Figures 2, 3 – Moments with the character</em></p>
 
 For the interface and controls, see [2. Features](#sec2) and [4. Using Cute-Partner](#sec4).
 
@@ -200,23 +187,34 @@ This chapter explains how the character reacts, remembers information, and helps
 
 ---
 
-<a id="sec21"></a>
+<a id="sec21"></a><a id="sec211"></a>
 
-### 2.1. Desktop Character [⌃](#top)
+### 2.1. Character Design [⌃](#top)
 
-<table>
-<tr>
-<td width="55%" valign="top">
-<p><strong>She notices your actions and responds to what is happening.</strong></p>
-<p>The Live2D character stays on your desktop. Her gaze, head, and body follow the mouse within a limited range. Clicks, dragging, conversation, listening, and work states also produce reactions. When idle, breathing, blinking, and subtle movements keep her animated.</p>
-<p>During conversation, short messages appear in her cloud bubble, while detailed replies remain in the conversation reader. Let her keep you company or give her a task whenever you need help.</p>
-<p><em>Figure 4 on the right is recorded from the real native renderer. The visible arrow marks mouse input moving around the character.</em></p>
-</td>
-<td width="45%" align="center" valign="middle"><img src="docs/media/character-pointer.gif" alt="Recorded mouse movement with gaze, head, and tail reactions" width="300"></td>
-</tr>
+The design of 哦鲸鲸 draws on DeepSeek-chan, a personification of the DeepSeek whale. A pair of fins peeks through her violet-blue curls, and the blue whale on her white apron echoes the shape of her tail.
+
+| Interaction | Windows companion (Live2D · B-r01) |
+| --- | --- |
+| Idle | She breathes gently, blinks and swishes her tail from time to time. Her fins and the tuft of hair on her head move independently. |
+| Moving the pointer | Her eyes follow the pointer first, then her head turns. Her brows and cheeks shift with the turn, and her bangs settle after her head stops moving. |
+| Tapping the character | Tapping her face brings a smile to her lips and slightly narrows her eyes. Tapping either fin or her tail moves only that part. |
+| Speaking and singing | The corners of her mouth relax as she speaks, and her mouth opens wider as her voice grows louder. When she sings, her lips follow the vocals and she sways to the beat. |
+
+The [Codex pet](docs/codex-pet_EN.md) loads separately and uses short animations to show when it is waiting for input, working or reviewing results.
+
+<a id="sec212"></a>
+
+<table align="center">
+  <tr><th width="50%">1.0.1 · Original</th><th width="50%">1.1.0 · B-r01</th></tr>
+  <tr>
+    <td align="center"><img src="docs/media/character-pointer.gif" alt="The original character following the pointer" width="240"></td>
+    <td align="center"><img src="docs/media/character-motion.gif" alt="B-r01 responding to a tap on the face, each ear fin and the tail" width="252"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Figure 5 – Pointer tracking in version 1.0.1</em></td>
+    <td align="center"><em>Figure 6 – Face, fin, and tail reactions in B-r01</em></td>
+  </tr>
 </table>
-
-Motion, expressions, and cloud messages work together to make listening, thinking, and working visible.
 
 <a id="sec22"></a>
 
@@ -238,19 +236,18 @@ Information from conversation
 
 <table>
 <tr>
-<td width="55%" align="center" valign="middle"><img src="docs/media/character-feedback-rounded.svg" alt="Character feedback about an update to her interaction preferences" width="260"></td>
+<td width="55%" align="center" valign="middle"><img src="docs/media/character-feedback-rounded.svg" alt="Character feedback about an update to her interaction preferences" width="260"><br><em>Figure 7 – Feedback on a persona revision</em></td>
 <td width="45%" valign="top">
-<p><strong>Turn small requests into preferences you can review.</strong></p>
-<p>For example: “For long replies, give me the conclusion first, then the details.” You can write this in the Notebook or ask her to propose a persona change during conversation.</p>
-<p>Her proposed changes show what would change and are saved after confirmation. Under Habits → Getting to Know Her (习惯 → 慢慢认识她), you can review the current content, sources, and revisions, and undo a change when needed.</p>
-<p><em>Figure 5 on the left shows her conversational feedback after updating a working habit.</em></p>
+<p><strong>Persona revisions</strong></p>
+<p>Preferences such as “Give the conclusion first, then the details” can be entered directly in the Notebook or proposed during a conversation.</p>
+<p>The application displays a comparison before saving a proposed revision. Habits → 慢慢认识她 lists the current text, sources, and revision history, with an option to reverse a change.</p>
 </td>
 </tr>
 </table>
 
 #### 2.2.2. Your Information and Preferences
 
-**Keep what matters, and correct it later.**
+**Memory classification and corrections**
 
 For example, “请记住：我喜欢清淡口味。” means “Please remember: I prefer lightly seasoned food.” An explicit memory request first saves the original wording, then organizes it. Personal information and preferences go under About You (关于你); information about a particular project can be placed in that project's drawer.
 
@@ -262,26 +259,26 @@ Memory continues to be organized through conversation. Routine classification ha
 
 ### 2.3. Projects and Tasks [⌃](#top)
 
-An ongoing goal can be kept as a **project**, while a task is a specific piece of execution. A project's memory drawer works like a folder for one continuing subject. You can keep discussing the same matter and, after choosing a working scope, ask her to use tools on files or content.
+A **project** groups related information, decisions, and pending actions under one goal. A **task** is an individual request. One project can contain multiple tasks across sessions.
 
 #### 2.3.1. Projects: Keeping an Ongoing Goal
 
-**Keep plans, decisions, and to-dos together.**
+**Project drawers** retain plans, decisions, and pending actions for a specific goal.
 
-For example: “This weekend, organize my photos: pick ten first, then make a one-page album.” A project drawer can hold the plan and later decisions, ready to continue next time.
+For a photo album, a single drawer can retain selection criteria, the list of ten selected photos, and the current layout decisions.
 
 Projects organize information. Creating a drawer does not grant additional file permissions.
 
 #### 2.3.2. Tasks: From Request to Report
 
-Collaboration starts with your goal. Choose a working scope and directory, then give her a task. When information or a decision is needed, she asks during the conversation. Tools perform the steps, outputs are checked, and the character reports progress and results.
+The user specifies the goal, working scope, and directory. The character requests any missing information or approvals, runs the relevant tools, checks the output, and reports the results.
 
 ```text
 Choose scope and directory → Give a task → Answer / Approve
     → Execute tools → Check results → Character reports back
 ```
 
-For example, ask her to turn the contents of a working directory into a file list. Explain what you want, answer any questions, then review the generated list and her summary. New decisions can stay in the same project for your next session.
+For a directory inventory, the user specifies the file scope and output format. The character returns the list and a summary. The project can retain the decisions for future requests.
 
 <a id="sec24"></a>
 
@@ -332,9 +329,9 @@ Export saves the personal dataset together; restore replaces the current dataset
 
 <a id="sec26"></a>
 
-### 2.6. Food Budget and Usage [⌃](#top)
+### 2.6. Food Budget [⌃](#top)
 
-The Notebook calls consumed tokens “grains of rice” (米粒), and your model account balance her “food budget” (伙食费). This page brings together the remaining balance, recent consumption, and hourly changes, with views for estimated cost and token counts.
+The Food Budget page displays the account balance and application usage over the last 24 hours. The chart supports hourly cost and token counts. The interface labels tokens as 米粒.
 
 | Information | Meaning |
 | --- | --- |
@@ -351,13 +348,12 @@ Usage comes from Harness session reports. Cost is estimated using the applicatio
 
 <table>
 <tr>
-<td width="52%" align="center" valign="middle"><img src="docs/media/notebook-voice-rounded.svg" alt="Notebook voice page: voice, volume, rate, style, and preview" width="430"></td>
+<td width="52%" align="center" valign="middle"><img src="docs/media/notebook-voice-rounded.svg" alt="Notebook voice page: voice, volume, rate, style, and preview" width="430"><br><em>Figure 8 – Voice settings</em></td>
 <td width="48%" valign="top">
-<p><strong>Give text a voice and make conversation more relaxed.</strong></p>
-<p>The voice components connect microphone input, speech generation, and mouth movement. Talk by voice, answer questions, or have her read a short response.</p>
+<p><strong>Voice input and playback</strong></p>
+<p>The speech module supports microphone input, speech synthesis, and synchronized mouth movements. Recognized text can be used for messages and answers.</p>
 <p>On the Voice (语音) page, choose a Windows voice or a bundled/custom voice, adjust volume, rate, and expression style, then preview or stop playback. Natural speech also offers “Speak sooner” (早点开口), playing audio while synthesis continues.</p>
-<p>Prepare voice components as needed. Text conversation works independently; add the voice setup that suits your hardware when you want her to speak.</p>
-<p><em>Figure 6 on the left shows the voice settings page.</em></p>
+<p>Text conversations do not require speech components.</p>
 </td>
 </tr>
 </table>
@@ -409,54 +405,49 @@ Clear recordings and accurate transcripts help preserve the voice's characterist
 <p>Sample text: <code>La la la, la la la.</code></p>
 <p><strong>Windows system speech</strong><br>Microsoft Huihui Desktop<br><a href="docs/media/voice-lalala-windows.wav">Listen to WAV</a></p>
 <p><strong>CosyVoice3 natural speech</strong><br>Bundled voice · Natural style<br><a href="docs/media/voice-lalala-natural.wav">Listen to WAV</a></p>
-<p>Both samples were generated locally. Follow the audio links to listen; Figure 7 on the right shows mouth movement during natural speech playback.</p>
+<p>Both audio samples were generated locally. The animation shows lip sync with the natural speech sample.</p>
 </td>
-<td width="45%" align="center" valign="middle"><img src="docs/media/character-speaking.gif" alt="Character mouth movement following natural speech playback" width="240"></td>
+<td width="45%" align="center" valign="middle"><img src="docs/media/character-speaking.gif" alt="Character mouth movement following natural speech playback" width="240"><br><em>Figure 9 – Lip sync with natural speech</em></td>
 </tr>
 </table>
 
 ---
 
+<a id="sec28"></a>
+
+### 2.8. Singing [⌃](#top)
+
+The singing module supports three playback modes in a shared library.
+
+| Mode | Audio | Character response |
+| --- | --- | --- |
+| Original (点播原曲) | The original recording, including its vocals and accompaniment | Motion follows the rhythm without lip sync to the original singer. |
+| Singing (唱歌) | The character’s voice with an optional backing track and adjustable mix | The vocal drives mouth movement and the rhythm drives body motion. |
+| Humming (哼唱) | An unaccompanied version in the selected character voice | Mouth movement follows the isolated vocal. This version also supports short idle performances. |
+
+Rehearsal supports passage selection, pitch adjustment, and separate vocal and backing levels. Full-length singing and humming versions can be saved separately. When idle invitations are enabled, the character requests confirmation before starting an invited performance.
+
+The first 110 seconds of the saved performance of 《超兽武装》 show the transition from the instrumental introduction to synchronized vocals and movement.
+
+<p align="center">
+  <a href="docs/media/singing-chaoshou.mp4"><img src="docs/media/singing-preview.png" alt="Play the character’s performance of 超兽武装" width="286"></a><br>
+  <em>Figure 10 – Character performance of 《超兽武装》</em><br>
+  <a href="docs/media/singing-chaoshou.mp4">▶ Play video</a> &nbsp; 00:00–01:50 · MP4
+</p>
+
+For the complete workflow, see [4.3.6. Library and practice](#perform).
+
 <a id="sec3"></a>
 
 ## 3. Installation [⌃](#top)
 
-Cute-Partner uses DeepSeek Harness for its backend agent capabilities and brings conversation and collaboration to a desktop character. Setup has three parts: install and configure Harness, prepare the base Cute-Partner runtime, and add voice components if wanted.
-
-```text
-Prepare Harness → Install Cute-Partner → Verify conversation → Add optional voice
-```
-
-To ask an agent with local terminal access to set up the project, give it the project directory and copy the instructions below. Replace the directory placeholder with your actual path:
-
-```text
-Please set up Cute-Partner. Project root: <enter the local project root>.
-
-First read README.md, Chapter 3, "Installation". Check Windows, Node.js,
-pnpm, Harness, and the default character resources. Follow 3.2 "Prerequisites"
-and 3.3 "Base Installation" to complete the base setup.
-I authorize installation of the dependencies required for the base application.
-Preserve existing settings and personal data.
-
-Voice components are outside this default installation. First get the character
-display and text conversation working. If I separately request local speech
-recognition or CosyVoice3, read 3.4 "Optional Voice Components", confirm which
-components I want, and prepare their models and environments as described there.
-
-Run pnpm run doctor to check the base files, then pnpm start to launch.
-After the character first loads successfully, the app creates a desktop shortcut
-named "哦鲸鲸" automatically. Help me send a short greeting to confirm a reply;
-this uses my DeepSeek API credit.
-I will configure the account and API key in Harness locally; I do not need to
-send you my key. Locate and fix problems, then report the outcome and any steps
-that still require my interaction.
-```
+Start with [3.2.1. Download for Windows](#sec321). If the ZIP is already extracted, continue to [3.2.4. Configure Harness](#sec324) for chat. Back up existing data using [3.2.3. Version Updates](#upgrade) before updating.
 
 <a id="sec31"></a>
 
 ### 3.1. Project Structure [⌃](#top)
 
-The main runtime modules and development entry points are:
+The tree below describes the source repository. The Windows ZIP includes the desktop runtime and carries only the README and license in the plugin directory.
 
 ```text
 Cute-Partner/
@@ -484,6 +475,7 @@ Cute-Partner/
     │   ├── preview.png              # Static preview
     │   └── web/                     # Character drivers, SDK, and Core
     │
+    ├── Start-Cute-Partner.cmd           # Windows ZIP launcher
     ├── integrations/harness/        # Harness integration entry
     ├── tools/                       # Setup, component installation, and release tools
     │   ├── doctor.cjs               # Base environment checks
@@ -506,52 +498,107 @@ Cute-Partner/
 
 ### 3.2. Prerequisites [⌃](#top)
 
-Prepare the backend framework, model account, and basic tools first. Cute-Partner can then connect to your model service, display the character, save data, and handle tasks locally.
+Windows x64 users can download the ZIP directly. Both installation methods use the same package, including Electron and B-r01. Choose one method. Before migrating personal data, see [3.2.3. Version Updates](#upgrade).
 
-#### 3.2.1. Configure Harness
-
-1. Get the Windows desktop version of **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** and follow its installation instructions.
-2. Set up a [DeepSeek API account](https://platform.deepseek.com/), create an API key, and make sure you have available credit. See the [API introduction](https://api-docs.deepseek.com/) for connection instructions.
-3. Save the key locally in Harness's model settings, choose a DeepSeek model, and complete a short conversation to confirm the model works.
-
-The project uses your own DeepSeek API account. Harness stores the local connection configuration, and model requests go to DeepSeek's service. After configuration, use the character interface for everyday conversation.
-
-#### 3.2.2. Base Runtime Tools
-
-| Requirement | Purpose and preparation |
+| Goal | Steps |
 | --- | --- |
-| Windows x64 | Desktop runtime environment |
-| Node.js 24 | Runs project commands and helpers; check that `node --version` works after installation |
-| pnpm | Installs JavaScript dependencies, including Electron, and runs project scripts |
-| Git | Needed when cloning the source; the natural speech installer also uses it to retrieve fixed source revisions |
-| Character and Cubism Core | The default character and matching Core are included with the source |
-| Electron runtime | Version 44.8.0 is prepared in [3.3.1. Prepare the Environment](#sec331); a separate desktop application installation is not needed first |
+| Display, tracking, tap reactions, dragging, and scaling | Extract and launch the ZIP as described in [3.2.1. Download for Windows](#sec321). |
+| Chat, tasks, and AI-assisted rehearsal | Follow [3.2.4. Configure Harness](#sec324) after installing the base application. The Cute-Partner plugin is optional. |
+| Check, install, or launch the character from Harness | Complete [3.2.4. Configure Harness](#sec324), then add the index in [3.2.2. Install from the Harness Plugin Market](#sec322). Existing ZIP installations can be reused. |
 
-**What is pnpm?** It is the dependency installer and script launcher for this JavaScript project. `package.json` defines dependencies and commands, and `pnpm-lock.yaml` pins their versions. Node.js runs JavaScript; pnpm prepares dependencies and invokes the scripts.
+Windows system speech is available immediately. Microphone input requires the Harness desktop app and local recognition resources. See [3.4. Optional Voice Components](#sec34). Local playback and manual rehearsal work without a chat model. For audio tools and voice models, see [3.5. Singing components](#sec35).
 
-After installing Node.js, install pnpm once from PowerShell if it is not already available:
+<a id="sec321"></a>
 
-```powershell
-npm install -g pnpm@11.25.0
-```
+#### 3.2.1. Download for Windows
 
-Here, `npm` comes with Node.js and is used to install pnpm. Use the commands in this guide afterward. Check:
+1. Open **Assets** on [GitHub Releases](https://github.com/suzuran0y/Cute-Partner/releases). Download `Cute-Partner-1.1.0-win-x64.zip` and `release.json` from the same release. The automatic **Source code** archives contain source files only.
+2. Open PowerShell in the download folder and compare the output below with `sha256` in `release.json`.
 
-```powershell
-node --version
-pnpm --version
-```
+   ```powershell
+   Get-FileHash -Algorithm SHA256 .\Cute-Partner-1.1.0-win-x64.zip
+   ```
 
-| Common command | Meaning in this project |
+3. Extract the entire ZIP into a new writable folder. Double-click **Start-Cute-Partner.cmd** at the root. Launching the character requires no separate Node.js, pnpm, or Harness installation.
+4. The first successful launch creates an 哦鲸鲸 desktop shortcut. Only the character appears at startup. Right-click the character and select 记小本本 or double-click the tray icon to open settings.
+5. For chat, continue to [3.2.4. Configure Harness](#sec324). Local interaction is ready. Closing settings keeps the character on the desktop. Right-click and select 睡觉去吧 to quit completely.
+
+<a id="sec322"></a>
+
+#### 3.2.2. Install from the Harness Plugin Market
+
+**Compatibility**　The plugin checks, installs, and launches the desktop app from Harness. The v1.1.0 plugin requires Harness `0.2.1-rc.2`. For a different version or a missing Discover tab, use [3.2.1. Download for Windows](#sec321). Verify the model connection separately using [3.2.4. Configure Harness](#sec324).
+
+1. Open **Plugins → Experimental plugins → More** in Harness and enable **Custom plugin markets**. [This version](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.2/packages/experimental/plugin-market-bundle/README.md) disables the market by default. Discover shows only the indexes added by the user.
+2. Select **Plugins → Discover → Add index source**. If an index is already configured, manage sources from the market menu. Enter the following address under **Index URL**. This URL resolves after the v1.1.0 tag is published.
+
+   ```text
+   https://raw.githubusercontent.com/suzuran0y/Cute-Partner/v1.1.0/integrations/harness/market-index.json
+   ```
+
+3. Select **Cute-Partner** and search for **可爱的助手 · Cute-Partner** (`dsh-cute-partner`). Verify the repository `suzuran0y/Cute-Partner` and version `1.1.0`, then install and enable the plugin. The base application requires separate confirmation.
+4. In a Harness session with a working model, send the following request.
+
+   > Check whether Cute-Partner is installed. If it is, launch it. Otherwise, show the download size and destination. Wait for my approval before installing and launching it.
+
+5. On approval, the plugin downloads the GitHub Release ZIP, verifies its size and SHA-256, and installs it in a versioned folder under `%LOCALAPPDATA%\CutePartner`. Start a new conversation in the character window. The character uses an independent session. Removing the plugin preserves the application and personal data.
+
+**Reuse an extracted ZIP**　Skip this section if you only need model access. To launch an existing copy through the plugin, set the Windows user environment variable `CUTE_PARTNER_HOME` to the absolute directory containing `product.json` and `Start-Cute-Partner.cmd`. Fully restart Harness and request another status check. This variable points to Cute-Partner. See [5.6. Configuration and Harness Integration](#sec56).
+
+<a id="upgrade"></a>
+
+#### 3.2.3. Version Updates
+
+To update from 1.0.1 to 1.1.0, migrate personal data into a separate installation.
+
+1. In 1.0.1, open Habits → 把小本本收好 and export a `.cpbackup` outside the application. Finish tasks, recording and playback. Quit from the tray. Keep the old folder and backup.
+   - If 1.0.1 reports that SQLite cannot open the file, try a short writable backup path. If needed, exit and copy the complete old installation including hidden runtime data to a shorter path. Export from the copy and verify the preview before migration.
+2. Install separately and check the new default character. In the same data section choose 载入备份, review the preview, type 载入备份 and confirm. Restoration replaces managed data in the destination. Wait for restart.
+3. Check memory drawers, chat history, permissions, shortcuts, budget, scale and placement. The app uses B-r01 and ignores previous appearance settings.
+4. Recheck optional speech components. The backup excludes those components, the song library, training files and third-party logins. Keep imported music separately. For rollback, quit the new app and use the original directory and its original backup. Avoid loading a newer backup into the older app.
+
+<a id="sec324"></a>
+
+#### 3.2.4. Configure Harness
+
+**The ZIP connects directly to the installed Harness runtime.** The application opens an independent local session. There is no need to import the ZIP, install a plugin, or copy conversation history. Version 1.1.0 uses the official DeepSeek provider. The character has no settings for third-party API URLs or keys.
+
+1. Get **DeepSeek Harness for Windows** from the [official download page](https://www.deepseek.com/en/download/). Install and open the desktop application. The character relies on components bundled with the desktop build. A standalone Web UI or CLI is insufficient.
+2. Prepare an API key and available credit on the [DeepSeek Platform](https://platform.deepseek.com/). In Harness, open **Settings → Models** and save the key under the official DeepSeek provider. Keep the key out of chat messages, project files, and issue reports.
+3. Select a DeepSeek model in Harness and send a test message. If the character is running, right-click it, select 睡觉去吧, and launch it again from `Start-Cute-Partner.cmd` or the desktop shortcut.
+4. Send a text message from the character as described in [4.1. Your First Conversation](#sec41). A response in 和她聊聊 confirms the connection. Model requests consume account credit.
+
+| Symptom | Check |
 | --- | --- |
-| `pnpm --dir apps/desktop install --frozen-lockfile` | Installs locked desktop dependencies; `--dir` selects the directory, and `--frozen-lockfile` refuses changes when the manifest and lockfile disagree |
-| `pnpm run doctor` | Runs `tools/doctor.cjs` to check that the base files are present |
-| `pnpm start` | Runs the desktop startup helper and opens the character |
-| `pnpm voice:plan` / `pnpm voice:install` | Shows the natural speech installation plan / performs the installation |
+| The character appears but Harness is missing | Confirm that the desktop app is installed for the same Windows user. For a custom path, see [3.3.3. Custom Harness Location](#sec333). |
+| Missing credentials or authentication failure | Check the official provider’s key, credit, and network. Test in Harness before retrying in the character window. |
+| Harness responds but the character cannot open a session | Check the Windows user and credential directory. Record the error and Harness version. The tested baseline is `0.2.1-rc.2`. Bundled interfaces may differ in other versions. |
+| No plugin listing or the Install button is disabled | Check the index URL, GitHub access, and plugin version requirements. The ZIP works independently of the market. |
 
-These commands are defined by `scripts` in the root [package.json](package.json). For example, `pnpm start` runs `node apps/desktop/tools/start.cjs`. Use `pnpm run doctor` explicitly to distinguish this project's script from pnpm's own diagnostic command. Dependency installation is usually needed only on first setup or after dependency changes. After [3.3.2. Startup Check](#sec332), launch daily from the desktop icon. See the [pnpm command documentation](https://pnpm.io/cli/run) for details.
+<a id="sec325"></a>
 
-#### 3.2.3. Natural Speech (Optional)
+#### 3.2.5. Tools for Source Installations
+
+Install Node.js 24 on Windows x64 before running from source or installing optional components from the command line. Install Git if you plan to clone the repository or install natural speech.
+
+1. Open PowerShell. If pnpm is missing, run the following command.
+
+   ```powershell
+   npm install -g pnpm@11.25.0
+   ```
+
+2. Check the Node.js and pnpm versions.
+
+   ```powershell
+   node --version
+   pnpm --version
+   ```
+
+3. To run from source, follow [3.3.1. Prepare the Environment](#sec331) to install the desktop dependencies, including Electron 44.8.0.
+
+<a id="sec326"></a>
+
+#### 3.2.6. Natural Speech (Optional)
 
 For CosyVoice3, also prepare **Git, Python 3.11, and a working NVIDIA CUDA environment**, with room for models, the Python environment, and download caches. The installer uses the CUDA 12.1 PyTorch route; the voice model files total approximately 5.43 GB.
 
@@ -561,7 +608,37 @@ For text or Windows system speech, continue directly with the base installation.
 
 ### 3.3. Base Installation [⌃](#top)
 
-Run the following steps in PowerShell. The **repository root** is the Cute-Partner folder containing `package.json`, `product.json`, `apps/`, and `characters/`.
+This section covers source installations. After installing the ZIP or using the plugin, continue to [4. Using Cute-Partner](#sec4). Run the following commands in PowerShell from the repository root containing `package.json`, `product.json`, `apps/`, and `characters/`.
+
+<details>
+<summary>Optional assistance from a local agent for source installation</summary>
+
+To ask an agent with local terminal access to set up the project, give it the project directory and copy the instructions below. Replace the directory placeholder with your actual path:
+
+```text
+Please set up Cute-Partner. Project root: <enter the local project root>.
+
+First read README.md, Chapter 3, "Installation". Check Windows, Node.js,
+pnpm, Harness, and the default character resources. Follow 3.2 "Prerequisites"
+and 3.3 "Base Installation" to complete the base setup.
+I authorize installation of the dependencies required for the base application.
+Preserve existing settings and personal data.
+
+Voice components are outside this default installation. First get the character
+display and text conversation working. If I separately request local speech
+recognition or CosyVoice3, read 3.4 "Optional Voice Components", confirm which
+components I want, and prepare their models and environments as described there.
+
+Run pnpm run doctor to check the base files, then pnpm start to launch.
+After the character first loads successfully, the app creates a desktop shortcut
+named "哦鲸鲸" automatically. Help me send a short greeting to confirm a reply;
+this uses my DeepSeek API credit.
+I will configure the account and API key in Harness locally; I do not need to
+send you my key. Locate and fix problems, then report the outcome and any steps
+that still require my interaction.
+```
+
+</details>
 
 <a id="sec331"></a>
 
@@ -604,7 +681,7 @@ Check the base files first:
 pnpm run doctor
 ```
 
-`doctor` reports `[present]` or `[missing]` for Node, Electron, Harness, the saved credentials file, character model, Core, icons, and preview. Follow the guidance for any missing item, then run the check again.
+`doctor` reports `[present]` or `[missing]` for Node, Electron, Harness, the saved credentials file, character model, Core, icons, and preview. The Harness and credential checks are optional for local display. The presence of a credential file does not verify the key.
 
 Once ready, launch from the repository root:
 
@@ -612,48 +689,46 @@ Once ready, launch from the repository root:
 pnpm start
 ```
 
-<table>
-<tr>
-<td width="75%" valign="middle">
 <p>After the character first loads successfully, the application automatically creates a desktop shortcut named <strong>哦鲸鲸</strong> with the character icon. Double-click it for future launches, without opening a terminal.</p>
 <p>If you move the project folder, run <code>pnpm start</code> once from the new location. The application updates the shortcut it created. If another shortcut already uses that name, a number is appended.</p>
-</td>
-<td width="25%" align="center" valign="middle">
-<img src="apps/desktop/assets/character-icon.png" alt="Desktop launcher icon for 哦鲸鲸" width="96">
-<p><strong>哦鲸鲸</strong><br>Desktop shortcut</p>
-</td>
-</tr>
-</table>
 
-Confirm the character appears, right-click and choose Text Mode (打字交流), then open the reader through Read Recent (读读刚才). Send a short greeting and check the cloud and conversation reader (和她聊聊) for the reply.
+Confirm that only the character is visible at startup. Right-click the character and open 记小本本 to check the display settings.
 
-**The base setup is complete when the file checks pass, the character appears, and the first model reply arrives.** Continue with text or prepare voice output and microphone input. The first real reply uses your own API credit.
+To verify chat, complete [3.2.4. Configure Harness](#sec324) and send a test message as described in [4.1. Your First Conversation](#sec41). Model requests consume account credit.
 
 <a id="sec333"></a>
 
 #### 3.3.3. Custom Harness Location
 
-The application checks the default Windows installation directory. If Harness is installed elsewhere, set its location in the same PowerShell window before checking and launching:
+By default, Cute-Partner checks `%LOCALAPPDATA%\Programs\DeepSeek Harness`. For a custom installation, set `CUTE_PARTNER_HARNESS_DIR` to the directory containing both `DeepSeek Harness.exe` and `resources\app.asar`.
+
+**Windows ZIP**　Quit the character using 睡觉去吧. Open PowerShell in the extracted folder. Replace the sample directory below with your actual installation path.
 
 ```powershell
 $env:CUTE_PARTNER_HARNESS_DIR = 'D:\Apps\DeepSeek Harness'
-pnpm run doctor
-pnpm start
+Test-Path -LiteralPath "$env:CUTE_PARTNER_HARNESS_DIR\DeepSeek Harness.exe"
+Test-Path -LiteralPath "$env:CUTE_PARTNER_HARNESS_DIR\resources\app.asar"
 ```
 
-Replace the example path with your actual Harness installation folder. To use that location from the desktop shortcut later, also save `CUTE_PARTNER_HARNESS_DIR` as a Windows user environment variable and sign out and back in. Continue managing the account and key in Harness's local settings.
+If both checks return `True`, run `.\Start-Cute-Partner.cmd` in the same window. The checks establish file presence only. Verify chat using [4.1. Your First Conversation](#sec41).
+
+**Desktop shortcut**　The temporary variable applies to the current PowerShell session and its child processes. For persistent use, save it as a Windows user environment variable and sign out and back in.
+
+**Source checkout**　After [3.3.1. Prepare the Environment](#sec331), run `pnpm run doctor` and `pnpm start` in the PowerShell session with the variable set.
 
 <a id="sec34"></a>
 
 ### 3.4. Optional Voice Components [⌃](#top)
 
-Add voice features step by step: Windows voices are a quick starting point, local recognition adds microphone input, and CosyVoice3 provides natural speech and custom voices. Recognition and natural speech can be prepared separately or used together.
+Windows system speech is available immediately. Local microphone recognition uses the SenseVoice worker in the Harness desktop installation. CosyVoice3 provides natural speech and custom voices. The two optional components can be installed independently.
+
+The following `pnpm` commands also work with the ZIP. Install Node.js 24 and pnpm as described in [3.2.5. Tools for Source Installations](#sec325), then open PowerShell in the application folder containing `package.json`. The packaged character launcher does not need these tools.
 
 #### 3.4.1. Prepare Resources and Environments
 
 **① Local speech recognition**
 
-From the repository root, run:
+Install the Windows desktop app in [3.2.4. Configure Harness](#sec324), then run the following command from the application root.
 
 ```powershell
 pnpm speech:prepare
@@ -663,7 +738,7 @@ The preparation helper reads the speech resource manifest from your installed Ha
 
 **② CosyVoice3 natural speech**
 
-First review the installation location, dependencies, and steps:
+See [3.2.6. Natural Speech (Optional)](#sec326) for hardware and software requirements. This command lists the installation location, dependencies, and steps.
 
 ```powershell
 pnpm voice:plan
@@ -720,48 +795,64 @@ Report component locations, results, and any UI steps I still need to complete.
 
 ---
 
+<a id="sec35"></a>
+
+### 3.5. Singing components [⌃](#top)
+
+The base application includes the library, player, motion driver, and scripts for source separation and voice conversion. Music files, FFmpeg, Python, and model weights are separate. Singing is disabled by default. See [4.3.6. Library and practice](#perform) for the workflow.
+
+| Goal | What you need |
+| --- | --- |
+| Audio processing | Verify `ffmpeg -version` or set `CUTE_PARTNER_FFMPEG` to the executable. |
+| Character vocals | Follow [3.4. Optional Voice Components](#sec34) for compatible CosyVoice3 and preview a saved character voice. Windows narration alone cannot convert singing. |
+| Backing track | Run the following command from the installation folder to install Demucs and verify its weights. For source separation and passage selection, see [4.3.6. Library and practice](#perform). |
+| Online sources | Enable only when needed. Account and track permissions depend on the service. Keep logins, downloads and recordings out of source control. |
+
+```powershell
+ffmpeg -version
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\apps\desktop\optional-modules\singing\install-separation.ps1
+```
+
+Restart and try a short excerpt. Separation and conversion use GPU memory and disk space. Check the training page for missing components. Chat, gestures and original playback can run without loading conversion weights.
+
 <a id="sec4"></a>
 
 ## 4. Using Cute-Partner [⌃](#top)
 
-After setup, start getting to know her. Your persona, memories, and chat history begin empty. Chat first, then add preferences over time as the Notebook fills with your shared information.
+This chapter covers the character window, Notebook, reader, and personal data. Local interaction works independently. Conversation and tasks require a model connection.
 
 <a id="sec41"></a>
 
 ### 4.1. Your First Conversation [⌃](#top)
 
-Double-click **哦鲸鲸** on the desktop. For the first launch or a terminal launch, run this at the repository root:
+For the first launch from the ZIP, double-click **Start-Cute-Partner.cmd**. After that, use the 哦鲸鲸 shortcut. From source, run `pnpm start` at the repository root. Right-click the character and choose 记小本本 to open settings.
 
-```powershell
-pnpm start
-```
+Complete [3.2.4. Configure Harness](#sec324) before starting a conversation. New profiles start with empty memories and chat history.
 
-For your first meeting:
+1. **Set the interaction mode.** Select 打字交流 in the character menu. If the entry reads 能说话了, text mode is already active. In Notebook → Habits (记小本本 → 习惯), select Chat Only (只聊聊天) and save. DeepSeek Flash is the default. To change it, open Actions → Conversation model (动作 → 对话模型).
+2. **Verify messaging.** Select 读读刚才 and send a test message in the reader (和她聊聊). The cloud displays a summary and the reader displays the full response.
+3. **Check saved memories.** Send “Please remember that I prefer an early bedtime.” Check Notebook → Memory → About You (记忆 → 关于你) for the new record.
+4. **Set task permissions.** Select a scope and directory under Habits and save the settings. For speech, see [3.4. Optional Voice Components](#sec34).
 
-1. **Start with text.** Right-click and choose Text Mode (打字交流). Open Notebook → Habits (记小本本 → 习惯), select Chat Only (只聊聊天) under the working options, and save. DeepSeek Flash is the initial model. To change it, open the debug page from the `i` at the bottom of the Notebook.
-2. **Say hello.** Right-click Read Recent (读读刚才) to open the conversation reader (和她聊聊). Send a greeting; the short reply appears in the cloud and the full reply stays in the reader.
-3. **Keep a small memory.** For example, send “请记住：我喜欢早睡早起。” (“Please remember: I like going to bed and getting up early.”), then check Notebook → Memory → About You (小本本 → 记忆 → 关于你). You can also describe how you would like her to interact with you and build the persona gradually.
-4. **Try working together.** Select a working scope and directory on Habits, save, and give her a concrete task. For voice, follow [3.4. Optional Voice Components](#sec34).
-
-Once the character appears, your greeting gets a reply, and the memory is visible, you have completed the first experience. Keep chatting or begin with a small task.
+The initial check is complete when the character is visible, a response arrives, and the new memory is available.
 
 <a id="sec42"></a>
 
 ### 4.2. Character Interface [⌃](#top)
 
-The application displays the Live2D character and her status bar. Conversation brings up a nearby cloud bubble containing her short reply. Right-click the character for the menu.
+The character appears on the desktop with an optional status label above her head. Replies appear in the cloud bubble. Right-click for the menu.
 
 #### 4.2.1. Character Window
 
 <table>
 <tr>
 <td width="60%" valign="top">
+<p>Tapping the face triggers a smile. Both ear fins and the tail respond independently. The hair, bows, and dress do not trigger a smile.</p>
 <p>Drag the character to move her, or right-click for the menu. <code>Ctrl+Alt+Shift+P</code> hides or shows her. The application keeps running while hidden; press the shortcut again to bring her back.</p>
-<p>The bottom bar shows <strong>character name · current state</strong>, such as “哦鲸鲸 · 自然动态” (idle animation). Conversation, listening, and work change her status and reactions. Adjust scale from the debug page linked by the Notebook's bottom <code>i</code>; use the context menu to toggle always-on-top.</p>
+<p>Use Notebook → Actions → 角色显示 to resize her, toggle the status above her head or bring her back on screen. Closing the panel leaves her on the desktop.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/character-window.png" alt="Character window with name and status bar" width="260"></p>
-<p><em>Figure 8 – The idle character window</em></p>
+<p><img src="docs/media/b-r01.png" alt="B-r01" width="260"><br><em>Figure 11 – Default B-r01 appearance</em></p>
 </td>
 </tr>
 </table>
@@ -775,8 +866,7 @@ The application displays the Live2D character and her status bar. Conversation b
 <p>Full Text (全文) opens the reader; <code>×</code> closes the bubble. In text mode, hover over the character and press your listening shortcut to open the text box above her.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/character-cloud.png" alt="Cloud bubble with short reply, full-text link, and close control" width="320"></p>
-<p><em>Figure 9 – A short reply and the full-text entry</em></p>
+<p><img src="docs/media/character-cloud.png" alt="Cloud bubble with short reply, full-text link, and close control" width="320"><br><em>Figure 12 – Short reply and full-text link</em></p>
 </td>
 </tr>
 </table>
@@ -786,7 +876,7 @@ The application displays the Live2D character and her status bar. Conversation b
 <table>
 <tr>
 <td width="60%" valign="top">
-<p>Right-click the character for common actions. The tray menu provides the same entries.</p>
+<p>Right-click the character for common actions. The tray menu also provides 显示/隐藏角色 to show or hide the character.</p>
 <table>
 <thead>
 <tr>
@@ -796,7 +886,7 @@ The application displays the Live2D character and her status bar. Conversation b
 </thead>
 <tbody><tr>
 <td>Notebook (记小本本)</td>
-<td>Opens Habits, Memory, Voice, and Food Budget</td>
+<td>Opens the Notebook with six pages for Habits, Memory, Voice, Food Budget, Actions, and Singing</td>
 </tr>
 <tr>
 <td>Text / Voice Mode (打字交流 / 能说话了)</td>
@@ -811,6 +901,10 @@ The application displays the Live2D character and her status bar. Conversation b
 <td>Opens balance, usage, and Budget Guard settings</td>
 </tr>
 <tr>
+<td>Singing (唱歌)</td>
+<td>Opens the Singing page to enable the module, manage tracks, and rehearse</td>
+</tr>
+<tr>
 <td>Stay Here (过来待着)</td>
 <td>Checked means always-on-top; click again to turn it off</td>
 </tr>
@@ -821,8 +915,7 @@ The application displays the Live2D character and her status bar. Conversation b
 </tbody></table>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/character-menu-diagram.svg" alt="Diagram showing the six current context-menu entries" width="240"></p>
-<p><em>Figure 10 – Context-menu diagram using the current entries</em></p>
+<p><img src="docs/media/character-menu-diagram.svg" alt="Seven character menu items, including Singing" width="240"><br><em>Figure 13 – Character context menu</em></p>
 </td>
 </tr>
 </table>
@@ -831,14 +924,16 @@ The application displays the Live2D character and her status bar. Conversation b
 
 ### 4.3. Notebook Guide [⌃](#top)
 
-The application calls its settings and personal data pages **Her Notebook (她的小本本)**. Right-click Notebook (记小本本) to open it. Its four pages cover interaction preferences, shared memories, speech, and usage:
+Choose 记小本本 in the context menu. The notebook now has six pages.
 
 ```text
 Her Notebook
     ├── Habits      → Persona, listening key, working scope, and backups
     ├── Memory      → About you, projects, topics in progress, and recent changes
     ├── Voice       → Voice selection, playback, and custom voices
-    └── Food Budget → Account balance, usage, and Budget Guard
+    ├── Food Budget → Balance, usage and spending limits
+    ├── Actions     → Display, scale, previews, recipes and chat model
+    └── Singing     → Library, practice, versions, playback and invitations
 ```
 
 The `i` controls provide sources, revisions, and additional explanations. Closing the Notebook hides the page while the character stays on the desktop.
@@ -848,15 +943,14 @@ The `i` controls provide sources, revisions, and additional explanations. Closin
 <table>
 <tr>
 <td width="60%" valign="top">
-<p>This page sets how you interact and what she can help with.</p>
+<p>The Habits page manages the persona, input preferences, permissions, and backups.</p>
 <p><strong>Persona and preferences:</strong> Write personality, names, and communication preferences in Her Habits (她的小习惯), or import TXT, Markdown, or JSON through From File (从文件带来), then select Save Settings (保存设置). You can also start from Getting to Know Her (慢慢认识她) or tell her during chat. She shows proposed changes for confirmation. View Current Persona (查看最新设定) and Recent Persona Revisions (最近的设定修订) let you review content and undo the latest change.</p>
 <p><strong>Listening and sending:</strong> By default, press and release <code>Ctrl</code> to start listening, then press it again to finish. Remap (重新映射) changes the key. Auto-send (说完就发给她) sends recognized text immediately when enabled; otherwise it stays as a draft for review. Save the settings afterward. Microphone input needs the recognition setup in <a href="#sec34">3.4. Optional Voice Components</a>.</p>
 <p><strong>Working together:</strong> Under Where She Can Help (她能帮到哪里), choose Chat Only (只聊聊天), Files and Code (一起处理文件和代码), or Computer and Other Apps (帮我操作电脑与其他应用). For file work, choose a directory under 一起做事的地方 and save. The new scope applies to a new conversation. File mode works around that directory; computer mode can reach other directories and applications available to your Windows user. Pending decisions are shown for approval, and Pause for Now (先停一下) requests a stop.</p>
 <p>The backup section (把小本本收好) provides export, restore, and reset. See <a href="#sec45">4.5. Export, Restore, and Reset</a>.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/notebook-habits-rounded.svg" alt="Habits page with persona, listening, and working-scope settings" width="320"></p>
-<p><em>Figure 11 – The Habits page</em></p>
+<p><img src="docs/media/notebook-habits-rounded.svg" alt="Habits page with persona, listening, and working-scope settings" width="320"><br><em>Figure 14 – Notebook preferences</em></p>
 </td>
 </tr>
 </table>
@@ -891,11 +985,10 @@ The `i` controls provide sources, revisions, and additional explanations. Closin
 <td>Review recent classification and edits, including changes available to undo</td>
 </tr>
 </tbody></table>
-<p>After sending “请记住：我喜欢早睡早起。” (“Please remember: I like going to bed and getting up early.”), look for the record in About You. An entry's <code>i</code> shows its source and older versions. Correct changed information, move an entry whose scope is wrong, or forget it when no longer needed.</p>
+<p>Select <code>i</code> beside a record to review its source and previous versions. Entries can be corrected, moved between drawers, or removed.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/notebook-memory-rounded.svg" alt="Memory entries, sources, and correction controls under About You" width="320"></p>
-<p><em>Figure 12 – Your information and preferences</em></p>
+<p><img src="docs/media/notebook-memory-rounded.svg" alt="Memory entries, sources, and correction controls under About You" width="320"><br><em>Figure 15 – Personal information and preferences</em></p>
 </td>
 </tr>
 </table>
@@ -906,8 +999,7 @@ The `i` controls provide sources, revisions, and additional explanations. Closin
 <p><strong>Projects (各件事)</strong> keeps an ongoing goal's information together. A weekend album, for example, can retain the photo-selection plan, later decisions, and remaining checks. Select the same project in the reader to continue. Save Text Copy (保存文字副本) creates a readable copy; use the backup in <a href="#sec45">4.5. Export, Restore, and Reset</a> to transfer the complete dataset.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/notebook-affair-rounded.svg" alt="Plans and to-dos in the photo album project drawer" width="320"></p>
-<p><em>Figure 13 – Plans and to-dos in a project drawer</em></p>
+<p><img src="docs/media/notebook-affair-rounded.svg" alt="Plans and to-dos in the photo album project drawer" width="320"><br><em>Figure 16 – Project plans and pending items</em></p>
 </td>
 </tr>
 </table>
@@ -935,8 +1027,7 @@ The `i` controls provide sources, revisions, and additional explanations. Closin
 <p>Completed custom voices stay on this machine for reuse and are included in full personal-data backups.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/notebook-voice-rounded.svg" alt="Notebook voice selection, playback, and voice creation" width="320"></p>
-<p><em>Figure 14 – Voice selection and playback settings</em></p>
+<p><img src="docs/media/notebook-voice-rounded.svg" alt="Notebook voice selection, playback, and voice creation" width="320"><br><em>Figure 17 – Voice selection and playback settings</em></p>
 </td>
 </tr>
 </table>
@@ -951,11 +1042,105 @@ The `i` controls provide sources, revisions, and additional explanations. Closin
 <p>To keep a reserve, enable protection (开启保护) under Budget Guard (节食), enter the amount to retain (保留伙食费), and save. Reaching that amount or being unable to confirm the balance pauses model calls.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/notebook-usage-rounded.svg" alt="Food Budget page with balance, hourly usage, and protection settings" width="320"></p>
-<p><em>Figure 15 – Food budget and the last 24 hours of usage</em></p>
+<p><img src="docs/media/notebook-usage-rounded.svg" alt="Food Budget page with balance, hourly usage, and protection settings" width="320"><br><em>Figure 18 – Balance and usage over 24 hours</em></p>
 </td>
 </tr>
 </table>
+
+<a id="poses"></a>
+
+#### 4.3.5. Display and motion
+
+Open Actions → 角色显示 to resize the pet (65%–130%), toggle the status or recover an offscreen window. Reload reinitializes B-r01.
+
+The reaction preview supports editing, saving, enabling, and reverting presets. Reduced motion limits movement and disables the tap smile. For independent music motion settings, see [4.3.6. Library and practice](#perform). The conversation model applies to chat only.
+
+<a id="perform"></a>
+
+#### 4.3.6. Library and practice
+
+Library, rehearsal, and version controls are under Notebook → Singing (唱歌). See [3.5. Singing components](#sec35) for requirements. The screenshots use sample data.
+
+<a id="songs"></a>
+
+##### Add music
+
+Right-click her and open **Notebook → Singing (唱歌)**. Turn on 启用. The setting saves automatically. Disabling the module leaves the singing model unloaded.
+
+1. Choose Local music (本地音乐) and select a folder. Clear the search box to browse or type part of a filename. The default is `apps/desktop/.runtime/singing/local-music/`. The info button shows both the default and current folders.
+2. Use the download icon beside a result to add it to your library. Supported formats are MP3, WAV, FLAC, M4A, OGG and NCM. The library holds 500 songs, each up to 10 minutes and 80 MB.
+3. Select a library entry and click 点播原曲 to verify playback. 唱歌 and 哼唱 use saved versions matching the current voice. If a version is unavailable, select 训练 to open the rehearsal page.
+
+<p align="center">
+  <img src="docs/media/singing-library.png" alt="Local search, library import, and playback" width="790"><br>
+  <em>Figure 19 – Local search, library import, and playback</em>
+</p>
+
+<details>
+<summary>NetEase Cloud Music, Audius and NCM files</summary>
+
+Choose a source and enter a title to search automatically or press Enter. Use the info button beside a result to open its page. For NetEase, the app checks the registered client and common download locations. You can also choose a folder. Sign in through the official window for tracks that require an account. Availability depends on your account. The top info button shows sign-in and membership status. You can mark membership manually if lookup fails.
+
+Original NCM files remain in the download folder. Processing authorized NCM files requires [ncmdump](https://github.com/taurusxin/ncmdump/releases/latest) and FFmpeg. Put `ncmdump.exe` under `apps/desktop/.runtime/components/singing-ncmdump/`, add it to PATH, or set `CUTE_PARTNER_NCMDUMP` to the executable. Online downloads can be disabled in module settings.
+
+</details>
+
+<a id="practice"></a>
+
+##### Rehearse a passage
+
+1. Open 训练. To keep the accompaniment, enable 分离人声，保留伴奏 and select 分离并定位. Demucs separates the entire track once and caches the stems. CosyVoice3 converts the lead vocal, then the app mixes the backing track back in.
+2. Drag the timeline handles or enter start and end times in seconds. Select **3–20 seconds**. Figure 20 uses seconds 35–45. Lock the duration to move the selection as a unit.
+3. Choose singing, humming or both and click 生成片段. The timeline buttons compare the same passage. A draft must cover the selection. Play beside the version menu starts at the beginning of that version.
+4. You can open training, select passages and edit settings during playback or pause. Use 切换播放 to switch versions. Stop playback before separating stems or creating a draft.
+
+<p align="center">
+  <img src="docs/media/singing-practice.png" alt="Passage selection, mix controls, and version management" width="790"><br>
+  <em>Figure 20 – Passage selection, mix controls, and version management</em>
+</p>
+
+<a id="mix"></a>
+
+##### Adjust the mix
+
+| What you hear or see | What to try |
+| --- | --- |
+| Her mouth moves during the intro | Enter the time of the first vocal or save the selection start as the vocal onset. Regenerate with separation to preserve the original intro |
+| The backing masks her voice | Vocal gain ranges from 10% to 250% and backing from 0% to 100%. Try 120%–150% vocal and 35%–50% backing on the same passage |
+| High notes sound strained | Adjust transposition in small steps. With separation, this changes the range used for conversion and restores the original key on output |
+| The original singer is still audible | Complex arrangements may leave some bleed. Try a clearer vocal passage or lower the backing level |
+
+AI rehearsal (AI 试唱) uses the configured Harness connection and consumes model credit. The model receives text feedback, parameter values, and selection times. Audio processing remains local. Reuse the current settings to compare another passage.
+
+<a id="versions"></a>
+
+##### Save versions
+
+- **Save a preset.** Presets retain mix settings for future tracks. Drafts remain available for comparison during the current session. An excerpt cannot be saved as a full track.
+- **Play a complete performance.** Choose 生成整首, listen, then click 保存整首. Choosing both produces two drafts that can be auditioned separately and saved together. Saving a singing-only draft also creates a solo version and requires cached stems or Demucs. Retry from the full draft after an error or cancellation.
+- **Move to another computer.** Keep an authorized copy of your source files and music library. A `.cpbackup` excludes songs, stems, drafts and third-party sign-ins.
+
+<a id="invite"></a>
+
+##### Motion and invitations
+
+Music motion initially follows Reduced motion. Enable it independently and adjust strength from 25% to 150%. Release the slider to hear and see the change. Backing accents drive nods and weight shifts. Vocals drive mouth movement. Versions with pitch data can also trigger fin and tail accents on high notes.
+
+Idle events are off by default. Configure idle time, check interval, cooldown and quiet hours, then choose separate probabilities for humming and invitations. Their sum cannot exceed 100%. Humming lasts up to 20 seconds and uses saved solo versions matching the current voice. An invitation waits for approval. Declining or letting it expire prevents playback. A new conversation, listening, switching to text, hiding or pausing her interrupts music and practice.
+
+With Harness configured, ask to play the original or ask her to sing it. The `character_singing` tool can list the library, search, download or request playback. Idle events make no external model calls.
+
+<a id="sing-help"></a>
+
+##### Troubleshoot singing
+
+- **The original plays but she cannot sing.** Check that CosyVoice3 is installed and active, and audition a saved voice. Check component status on the training page. Restart and test a short passage.
+- **Separation or saving fails.** Check FFmpeg, Demucs weights, free GPU memory and disk space. Stop playback and select a full-length draft.
+- **A saved version is missing.** Check the current voice, song and library path. See [3.2.3. Version Updates](#upgrade). Only process and share songs and voices you have permission to use.
+
+<a id="mic"></a>
+
+**Audio troubleshooting.** Check communication mode and the shortcut first. For silence, check the hardware mute key, Windows default input and microphone permission. For low levels, move closer or adjust gain. For audible input without text, check SenseVoice. Turn off automatic sending when testing to review the draft first. If narration works but singing fails, check [3.5. Singing components](#sec35).
 
 <a id="sec44"></a>
 
@@ -969,8 +1154,7 @@ The `i` controls provide sources, revisions, and additional explanations. Closin
 <p>Answer her questions in the cloud or use the reader for more space. Single choice, multiple choice, Other, and several questions share one draft across windows. Review the choices and extra text, then select <strong>Answer Her (回答她)</strong>. During execution, Stop Generation / Task (停止生成 / 任务) requests a stop.</p>
 </td>
 <td width="40%" align="center" valign="middle">
-<p><img src="docs/media/reader-conversation-rounded.svg" alt="Full conversation reader with project selection and text input" width="320"></p>
-<p><em>Figure 16 – Full reading and text conversation</em></p>
+<p><img src="docs/media/reader-conversation-rounded.svg" alt="Full conversation reader with project selection and text input" width="320"><br><em>Figure 21 – Full-text reader and conversation window</em></p>
 </td>
 </tr>
 </table>
@@ -980,6 +1164,8 @@ The `i` controls provide sources, revisions, and additional explanations. Closin
 ### 4.5. Export, Restore, and Reset [⌃](#top)
 
 Under Notebook → Habits → Backup (小本本 → 习惯 → 把小本本收好), save your accumulated data, move it to another instance, or start over.
+
+**Migration note**　`.cpbackup` covers managed personal data and settings. It excludes music files, stems, practice drafts and third-party accounts. Keep a separate copy of authorized music. If a 1.0.1 export reports a staging database error, quit the app, preserve the original, copy the entire old installation to a short writable path, reopen it and retry export.
 
 - Export data
 
@@ -1143,7 +1329,7 @@ On restart, the main process calls `applyPending` to apply a confirmed data swit
 
 ### 5.4. Character Rendering and Motion Interfaces [⌃](#top)
 
-Character resources live in [characters/default](characters/default). `character.json` supplies the display name, `parameter-contract.json` defines the model entry and parameters, and the accompanying JSON and drivers map actions and expressions.
+The [resource loader](apps/desktop/lib/runtime-assets.cjs) loads the B-r01 [model](characters/default/model/b-r01.model3.json), [parameter contract](characters/default/model/b-r01/parameter-contract.json), [render adapter](characters/default/web/b-r01.js) and their dependencies.
 
 | Entry point | Responsibility |
 | --- | --- |
@@ -1161,7 +1347,25 @@ User input / Session and task events / Actual audio envelope
     → Core updates and renders the model
 ```
 
-Parameter IDs, ranges, and bindings are in the [parameter contract](characters/default/parameter-contract.json); existing actions are in the [action definitions](characters/default/actions.json). Character name, product name, and version are read separately, so the product name does not replace the character's display name.
+The [action catalog](characters/default/actions.json) connects states and recipes. Check saved recipe compatibility when changing assets. See [SingingService](apps/desktop/lib/singing/service.cjs) and [musical motion](apps/desktop/ui/singing/motion.mjs) for audio-driven performance.
+
+<a id="packaging"></a>
+
+#### 5.4.1. Regression checks and packaging
+
+Use a clean Windows x64 checkout with the locked Electron runtime and Node.js 24 or later. Check resources, reactions and singing before running the isolated windows. Use a Python virtual environment with pytest and NumPy.
+
+```powershell
+node tools/doctor.cjs
+node tools/check-release.cjs
+node --test tools/reactions.test.mjs tools/singing.test.cjs tools/singing/module.test.cjs
+python -m pytest -q tools/singing/test_audio.py apps/desktop/optional-modules/cosyvoice3/test_worker.py
+node tools/b-r01-native.cjs
+node tools/b-r01-native.cjs --reduced
+node tools/singing/motion-native.cjs b-r01
+```
+
+The [builder](tools/build-windows-release.cjs) requires a clean Git revision and checks the allowlist, the B-r01 model pack and singing dependencies. Supply a new output directory outside the repository. Build the desktop ZIP first, then pin the separate Harness installer to the byte count and SHA-256 from its `release.json`. The [installation and migration check](tools/release-smoke.cjs) needs Playwright and local builds of 1.0.1 and 1.1.0. Use isolated directories for all migration tests.
 
 <a id="sec55"></a>
 
@@ -1198,8 +1402,9 @@ The `audio`, `stop`, and `update` events connect to [audio-output.js](apps/deskt
 | [character.json](characters/default/character.json) | Default character ID and display name |
 | [model-service.config.json](apps/desktop/model-service.config.json) | Provider ID and session, request, and token limits |
 | `CUTE_PARTNER_HARNESS_DIR` | Specifies the Harness installation directory used by the Provider |
+| `CUTE_PARTNER_HOME` | Existing Cute-Partner folder for the plugin. This folder contains `product.json` and the launcher. |
 | `CompanionSettings`, `TtsService`, `BudgetGuard` | Validate and save persona/working scope, speech, and balance protection settings |
-| [integrations/harness/index.cjs](integrations/harness/index.cjs) | Exposes `createController({ root, platform, run, node, installer })`, returning `inspect()`, `install(options)`, and `start(signal)` |
+| [integrations/harness/index.cjs](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/integrations/harness/index.cjs) | Exposes `createController({ root, platform, run, node, installer })`, returning `inspect()`, `install(options)`, and `start(signal)` |
 
 This version loads character resources from `characters/default`. The `characterId` field in `product.json` records the character identifier; the loading code defines the actual resource paths.
 
@@ -1233,7 +1438,7 @@ Further development is welcome. Use **[Issues](https://github.com/suzuran0y/Cute
 
 ### 6.1. Version [⌃](#top)
 
-Cute-Partner consists of the desktop application, character resources, and optional voice components. Current project information:
+The desktop distribution includes B-r01 and the singing code. Speech, conversion and separation weights are optional downloads.
 
 <table>
 <tr>
@@ -1251,11 +1456,11 @@ Cute-Partner consists of the desktop application, character resources, and optio
 </tr>
 <tr>
 <td>Version</td>
-<td><code>v1.0.1</code></td>
+<td><code>v1.1.0</code></td>
 </tr>
 <tr>
 <td>Default character</td>
-<td>哦鲸鲸</td>
+<td>哦鲸鲸 · B-r01</td>
 </tr>
 <tr>
 <td>Supported agent</td>
@@ -1263,13 +1468,12 @@ Cute-Partner consists of the desktop application, character resources, and optio
 </tr>
 <tr>
 <td>Updated</td>
-<td>2026-11-01</td>
+<td>2026-12-17</td>
 </tr>
 </tbody></table>
 </td>
 <td width="40%" align="center" valign="middle">
-<img src="docs/media/character-motion.gif" alt="Default character idle animation on a transparent background" width="260">
-<p><em>Figure 17 – The character at rest</em></p>
+<img src="docs/media/character-window.png" alt="B-r01 at rest" width="260"><br><em>Figure 22 – Character at rest</em>
 </td>
 </tr>
 </table>
@@ -1282,11 +1486,14 @@ The root [product.json](product.json) defines the product version. The desktop h
 
 ### 6.2. Test Environment [⌃](#top)
 
+Version 1.1.0 checks cover B-r01 startup, eyes, mouth, hair, singing transport, data restoration and local speech. Verify microphone quality, online model responses, third-party music services and billing separately in your environment.
+
 The project is developed and tested on this local configuration:
 
 | Item | Configuration |
 | --- | --- |
-| Operating system | Windows 11 Home x64 |
+| Operating system | Windows 11 x64 |
+| DeepSeek Harness | Windows desktop `0.2.1-rc.2` |
 | Processor | Intel Core i9-14900HX |
 | Memory | 16 GB |
 | Languages | JavaScript (Node.js 24.22.1); Python 3.11 for optional natural speech |
@@ -1297,9 +1504,10 @@ The project is developed and tested on this local configuration:
 
 ### 6.3. Future Plans [⌃](#top)
 
+Next steps include character previews, microphone diagnostics and song version management.
+
 Further work will build on the existing modules:
 
-- **Characters:** support more character resources, each with its own display name, motions, and compatibility contract.
 - **Model backends:** add session adapters while keeping the existing conversation, tool, question, and usage interfaces.
 - **Application integration:** expand how the character obtains information from and interacts with other applications.
 

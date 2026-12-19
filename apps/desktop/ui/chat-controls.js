@@ -9,8 +9,6 @@
     revision = state.revision; current = state;
     $('chat-state').textContent = !state.installed ? '未找到 DeepSeek Harness' : !state.credentialAvailable ? '请先在 Harness 中配置 DeepSeek API 凭据' : labels[state.phase] || state.phase;
     $('chat-error').textContent = state.error || '';
-    if (!$('chat-model').options.length) for (const model of state.models) { const option = document.createElement('option'); option.value = model.id; option.textContent = model.name; $('chat-model').append(option); }
-    $('chat-model').value = state.model; $('chat-model').disabled = state.busy || submitting;
     $('chat-new').disabled = state.busy || submitting;
     $('chat-send').disabled = state.busy || submitting || !state.installed || !state.credentialAvailable;
     $('chat-stop').disabled = !state.busy || state.phase === 'stopping' || submitting;
@@ -36,7 +34,6 @@
   $('chat-form').onsubmit = event => { event.preventDefault(); void command({ action: 'send', text: $('chat-input').value }); };
   $('chat-input').onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('chat-form').requestSubmit(); } };
   $('chat-stop').onclick = () => command({ action: 'stop' });
-  $('chat-new').onclick = () => command({ action: 'new', model: $('chat-model').value });
-  $('chat-model').onchange = () => command({ action: 'new', model: $('chat-model').value });
+  $('chat-new').onclick = () => command({ action: 'new' });
   host.onChat(render); host.getChat().then(render).catch(error => { $('chat-error').textContent = error.message; });
 })();

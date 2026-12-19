@@ -176,7 +176,7 @@ export class PreviewMotionDriver {
       this.breathPhase = (this.breathPhase + dt / settings.breathPeriod) % 1;
 
       // 目标优先级：固定目标 > 跟随鼠标 > 回中。
-      const target = this.fixed ?? (settings.followMouse ? this.mouse : { x: 0, y: 0 });
+      const target = this.fixed ?? this.attentionTarget ?? (settings.followMouse ? this.mouse : { x: 0, y: 0 });
       const speed = settings.followSpeed;
       const linkage = settings.linkage;
 

@@ -34,3 +34,34 @@
 .data-panel .buttons { flex-wrap: wrap; }
 #data-notice,#data-confirm-summary,#data-confirm-scope { overflow-wrap: anywhere; }
 .companion-hint { color: #627489; font-size: 13px; }
+#page-actions .buttons { align-items: center; }
+#page-actions select { font: inherit; max-width: 100%; padding: 8px 10px; border: 1px solid #cad9e3; border-radius: 8px; background: #fff; color: #29465c; }
+#page-actions :is(button, select):disabled { opacity: .55; cursor: default; }
+
+.reaction-scenes { display:grid; grid-template-columns:repeat(auto-fit,minmax(102px,1fr)); gap:8px; }
+.reaction-scenes button { width:100%; }
+.reaction-toolbar { flex-wrap:wrap; gap:8px; margin:10px 0; }
+.reaction-toolbar .status-option { margin:0 auto 0 0; }
+.reaction-candidate { border-top:1px solid #dae5ed; margin-top:18px; padding-top:14px; }
+.reaction-picker { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:10px; }
+.reaction-picker input,.reaction-step input { width:100%; min-width:0; box-sizing:border-box; font:inherit; color:#29465c; padding:8px; border:1px solid #cad9e3; border-radius:8px; }
+.reaction-picker label,.reaction-step label { display:grid; gap:5px; margin:0; }
+.reaction-step { display:grid; grid-template-columns:repeat(3,minmax(60px,1fr)); align-items:end; gap:8px; padding:10px; margin-top:8px; background:#f5f9fc; border-radius:8px; }
+.reaction-step label:first-child { grid-column:1/-1; }
+.reaction-step button { justify-self:start; }
+.reaction-candidate details { margin:12px 0; }
+@media (min-width:700px) {
+  .reaction-step { grid-template-columns:minmax(140px,1.5fr) repeat(3,minmax(80px,1fr)) auto; }
+  .reaction-step label:first-child { grid-column:auto; }
+}
+
+.presence-panel main { max-width: 1560px; padding: clamp(18px, 3vw, 42px); }
+@media (min-width: 1050px) {
+  .presence-panel :is(#page-settings, #page-actions) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0 22px;
+  }
+  .presence-panel #action-reactions { grid-column: 1 / -1; }
+}

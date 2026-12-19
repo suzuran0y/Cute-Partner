@@ -135,56 +135,6 @@
 			"Id": "ParamHairBack",
 			"GroupId": "",
 			"Name": "摇动 后发"
-		},
-		{
-			"Id": "ParamEarR",
-			"GroupId": "",
-			"Name": "鳍耳 R 抬落"
-		},
-		{
-			"Id": "ParamEarL",
-			"GroupId": "",
-			"Name": "鳍耳 L 抬落"
-		},
-		{
-			"Id": "ParamTailSway",
-			"GroupId": "",
-			"Name": "尾巴中段摆动"
-		},
-		{
-			"Id": "ParamTailTip",
-			"GroupId": "",
-			"Name": "尾鳍柔性摆动"
-		},
-		{
-			"Id": "ParamArmLiftL",
-			"GroupId": "",
-			"Name": "左臂抬起"
-		},
-		{
-			"Id": "Param",
-			"GroupId": "",
-			"Name": "左手摆腕"
-		},
-		{
-			"Id": "ParamHandOpenL",
-			"GroupId": "",
-			"Name": "左手张开"
-		},
-		{
-			"Id": "ParamHandWaveL",
-			"GroupId": "",
-			"Name": "左手摆腕"
-		},
-		{
-			"Id": "ParamHeadPitch",
-			"GroupId": "",
-			"Name": "头部局部俯仰"
-		},
-		{
-			"Id": "ParamHeadTurn",
-			"GroupId": "",
-			"Name": "头部局部左右"
 		}
 	],
 	"ParameterGroups": [],

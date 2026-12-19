@@ -5,11 +5,12 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { TaskService } = require('./lib/task-service.cjs');
-const { resolveResource } = require('./lib/runtime-assets.cjs');
+const { character, readPack, resolveResource } = require('./lib/runtime-assets.cjs');
 const ROOT = __dirname;
 const CHARACTER = path.resolve(ROOT, '../../characters/default');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json; charset=utf-8', '.moc3': 'application/octet-stream', '.vert': 'text/plain; charset=utf-8', '.frag': 'text/plain; charset=utf-8' };
 async function createHost(options = {}) {
+  const pack = readPack();
   const service = new TaskService(options.dataRoot || path.join(ROOT, 'data'), options);
   const token = crypto.randomBytes(32).toString('hex');
   const clients = new Set();
@@ -38,7 +39,7 @@ async function createHost(options = {}) {
       if (req.headers.origin && req.headers.origin !== origin) return json(res, 403, { error: '拒绝跨来源请求' });
       if (url.pathname.startsWith('/runtime/')) {
         if (!['GET', 'HEAD'].includes(req.method)) return json(res, 405, { error: '运行资源仅支持读取' });
-        const target = await resolveResource(decodeURIComponent(url.pathname.slice(9)));
+        const target = await resolveResource(decodeURIComponent(url.pathname.slice(9)), pack);
         if (!target) return json(res, 403, { error: '资源不在原生角色运行清单内' });
         const data = await fsp.readFile(target);
         res.writeHead(200, { 'Content-Type': TYPES[path.extname(target)], 'Content-Length': data.length });
@@ -53,7 +54,7 @@ async function createHost(options = {}) {
         return;
       }
       if (req.method === 'GET' && url.pathname === '/api/snapshot') return json(res, 200, { session_id: service.session, snapshot: service.snapshot() });
-      if (req.method === 'GET' && url.pathname === '/api/capabilities') return json(res, 200, { characterId: 'default', native_live2d: true, mode: 'local_commands', protocol: '1.0' });
+      if (req.method === 'GET' && url.pathname === '/api/capabilities') return json(res, 200, { characterId: 'default', characterVariant: character, native_live2d: true, mode: 'local_commands', protocol: '1.0' });
       if (req.method === 'POST' && ['/api/command', '/api/cancel'].includes(url.pathname)) {
         if (req.headers.origin !== origin) return json(res, 403, { error: '命令需要同源来源' });
         let body = '';
@@ -91,7 +92,9 @@ async function createHost(options = {}) {
 }
 if (require.main === module) {
   const checkId = process.argv.find(arg => /^--presence-check=[a-zA-Z0-9-]+$/.test(arg))?.slice('--presence-check='.length);
-  createHost(checkId ? { dataRoot: path.join(ROOT, '.runtime/presence-check', checkId, 'data'), delayMs: 60, fileCount: 6 } : {}).then(host => {
+  const options = {};
+  if (checkId) Object.assign(options, { dataRoot: path.join(ROOT, '.runtime/presence-check', checkId, 'data'), delayMs: 60, fileCount: 6 });
+  createHost(options).then(host => {
     const runtime = checkId ? path.join(ROOT, '.runtime/presence-check', checkId) : path.join(ROOT, '.runtime');
     fs.mkdirSync(runtime, { recursive: true });
     fs.writeFileSync(path.join(runtime, 'server.json'), JSON.stringify({ origin: host.origin, url: host.url, pid: process.pid, session_id: host.session_id }));

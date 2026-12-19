@@ -26,6 +26,8 @@ exports.apply = async function(ctx) {
       async execute(args, exec) { if (!exec.agent) throw Error('需要活动会话'); return JSON.stringify(await host(action, { sessionId: String(exec.agent.session.id), ...args }, exec.signal)); }
     }));
   }
+  require('./harness-reaction-bridge.cjs').installReactions(ctx,host);
+  require('./harness-singing-bridge.cjs').installSinging(ctx,host);
   ctx.tools.register(defineTool({ name: 'runtime_permissions', description: '查询当前会话实际生效的权限、工作区和审批通道。用户询问权限时先调用此工具，不凭旧聊天猜测。', parameters: {}, output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] }, execute(_args, exec) { const policy = ctx.get('sandboxPolicy')?.resolve({ session: exec.agent?.session }); return JSON.stringify({ configuredMode: process.env.CUTE_PARTNER_AGENT_MODE, effectiveSandboxMode: policy?.mode, workspaceRoot: policy?.workspaceRoot || process.env.CUTE_PARTNER_AGENT_WORKSPACE, approvalConnected: true, windowsAdministratorRequestedByApp: false }); } }));
   register('prepare_self_upgrade', '把本程序的源码复制到工作区候选目录，保留独立基线。返回候选路径；只在用户要求自身升级时调用。不要修改运行中的原程序。', {}, 'upgrade-prepare');
   register('review_self_upgrade', '核对候选文件与私有基线差异和JS语法，生成给用户及Codex审阅的本地交接文件；不会安装或通知其他聊天。', { id: { type: 'string', required: true }, summary: { type: 'string', required: true } }, 'upgrade-review');

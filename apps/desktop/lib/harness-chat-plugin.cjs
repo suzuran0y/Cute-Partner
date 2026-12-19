@@ -6,6 +6,8 @@ exports.apply = async function(ctx) {
     const response = await fetch(process.env.CUTE_PARTNER_AGENT_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.CUTE_PARTNER_AGENT_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...value }), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(600000)]) : AbortSignal.timeout(600000), redirect: 'error' });
     const result = await response.json(); if (!response.ok || !result.ok) { const e = Error(result.error || '正文桥接连接已关闭'); e.code = result.code; throw e; } return result.value;
   }
+  require('./harness-reaction-bridge.cjs').installReactions(ctx,host);
+  require('./harness-singing-bridge.cjs').installSinging(ctx,host);
   require('./harness-stream-bridge.cjs').installStream(ctx, host);
   require('./harness-question-bridge.cjs').installQuestions(ctx, host);
   if (process.env.CUTE_PARTNER_MEMORY_ENABLED === '1') require('./harness-memory-bridge.cjs').installMemory(ctx, host);

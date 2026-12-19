@@ -1,51 +1,13 @@
 {
   "Version": 3,
+  "CutePartnerRig": "b-r01",
   "FileReferences": {
-    "Moc": "character.moc3",
+    "Moc": "b-r01/head-v3.moc3",
+    "DisplayInfo": "b-r01/head-v3.cdi3.json",
+    "Physics": "b-r01/head-v3.physics3.json",
     "Textures": [
-      "textures/texture_00.png",
-      "textures/texture_01.png"
+      "b-r01/texture_00.png"
     ],
-    "DisplayInfo": "character.cdi3.json",
-    "Motions": {
-      "Gestures": [
-        {
-          "File": "motions/acknowledge.motion3.json",
-          "FadeInTime": 0.12,
-          "FadeOutTime": 0.18
-        },
-        {
-          "File": "motions/decline.motion3.json",
-          "FadeInTime": 0.12,
-          "FadeOutTime": 0.18
-        },
-        {
-          "File": "motions/curious.motion3.json",
-          "FadeInTime": 0.12,
-          "FadeOutTime": 0.18
-        },
-        {
-          "File": "motions/greet.motion3.json",
-          "FadeInTime": 0.12,
-          "FadeOutTime": 0.18
-        },
-        {
-          "File": "motions/tap.motion3.json",
-          "FadeInTime": 0.12,
-          "FadeOutTime": 0.18
-        },
-        {
-          "File": "motions/drag-pickup.motion3.json",
-          "FadeInTime": 0.12,
-          "FadeOutTime": 0.18
-        },
-        {
-          "File": "motions/drag-land.motion3.json",
-          "FadeInTime": 0.12,
-          "FadeOutTime": 0.18
-        }
-      ]
-    },
     "Expressions": [
       {
         "Name": "neutral",
@@ -71,6 +33,40 @@
         "Name": "happy",
         "File": "expressions/happy.exp3.json"
       }
-    ]
+    ],
+    "Motions": {
+      "Gestures": [
+        {
+          "File": "motions/acknowledge.motion3.json",
+          "FadeInTime": 0.12,
+          "FadeOutTime": 0.18
+        },
+        {
+          "File": "motions/decline.motion3.json",
+          "FadeInTime": 0.12,
+          "FadeOutTime": 0.18
+        },
+        {
+          "File": "motions/curious.motion3.json",
+          "FadeInTime": 0.12,
+          "FadeOutTime": 0.18
+        },
+        {
+          "File": "motions/tap.motion3.json",
+          "FadeInTime": 0.12,
+          "FadeOutTime": 0.18
+        },
+        {
+          "File": "motions/drag-pickup.motion3.json",
+          "FadeInTime": 0.12,
+          "FadeOutTime": 0.18
+        },
+        {
+          "File": "motions/drag-land.motion3.json",
+          "FadeInTime": 0.12,
+          "FadeOutTime": 0.18
+        }
+      ]
+    }
   }
 }

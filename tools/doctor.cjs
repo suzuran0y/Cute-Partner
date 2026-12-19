@@ -14,10 +14,10 @@ function inspect({ root = path.resolve(__dirname, '..'), platform = process.plat
   const runtime = path.join(root, 'characters/default'), modelRoot = path.join(runtime, 'model');
   let modelReady = false;
   try {
-    const entry = JSON.parse(fs.readFileSync(path.join(modelRoot, 'character.model3.json'), 'utf8'));
+    const entry = JSON.parse(fs.readFileSync(path.join(modelRoot, 'b-r01.model3.json'), 'utf8'));
     const refs = entry.FileReferences;
-    const files = [refs.Moc, ...refs.Textures, refs.DisplayInfo, ...(refs.Expressions || []).map(v => v.File), ...Object.values(refs.Motions || {}).flat().map(v => v.File)].filter(Boolean);
-    modelReady = files.length > 0 && files.every(relative => {
+    const files = [refs.Moc, refs.Physics, ...refs.Textures, refs.DisplayInfo, ...(refs.Expressions || []).map(v => v.File), ...Object.values(refs.Motions || {}).flat().map(v => v.File)].filter(Boolean);
+    modelReady = entry.CutePartnerRig === 'b-r01' && !!refs.Physics && exists(path.join(modelRoot, 'b-r01/parameter-contract.json')) && files.length > 0 && files.every(relative => {
       if (typeof relative !== 'string') return false;
       const target = path.resolve(modelRoot, relative);
       if (!target.startsWith(modelRoot + path.sep) || !exists(target)) return false;

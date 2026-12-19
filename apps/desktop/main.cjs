@@ -1,8 +1,9 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, screen, Menu, Tray, nativeImage, globalShortcut, utilityProcess, powerMonitor, dialog, clipboard, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Menu, Tray, nativeImage, globalShortcut, utilityProcess, powerMonitor, dialog, clipboard, shell, session } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const ROOT = __dirname;
+const { character } = require('./lib/runtime-assets.cjs');
 const checkId = process.argv.find(arg => /^--presence-check=[a-zA-Z0-9-]+$/.test(arg))?.slice('--presence-check='.length);
 const RUNTIME = checkId ? path.join(ROOT, '.runtime', 'presence-check', checkId) : path.join(ROOT, '.runtime');
 const { sizeFor, clampBounds, scaledBounds, readSettings } = require('./lib/presence-geometry.cjs');
@@ -15,10 +16,15 @@ const { DataService, applyPending } = require('./lib/data-service.cjs');
 const { GrowthService } = require('./lib/growth-service.cjs');
 const { MemoryService } = require('./lib/memory-service.cjs');
 const { AgentService } = require('./lib/agent-service.cjs');
+const { ReactionService } = require('./lib/reaction-service.cjs');
 const { prepareWorkspace } = require('./lib/agent-workspace.cjs');
 const { SpeechService } = require('./lib/speech-service.cjs');
 const { TtsService, systemSpeech } = require('./lib/tts-service.cjs');
 const { CosyVoiceModule } = require('./lib/cosyvoice-module.cjs');
+const { SingingService } = require('./lib/singing/service.cjs');
+const { musicPage } = require('./lib/singing/sources.cjs');
+const { downloadWithAccount,membershipWithAccount } = require('./lib/singing/netease-client.cjs');
+const { propose: proposeSinging } = require('./lib/singing/coach.cjs');
 const { canSpeakReply, cloudReply } = require('./lib/reply-format.cjs');
 const { VoiceProfiles } = require('./lib/voice-profiles.cjs');
 const { queryBalance } = require('./lib/account-balance.cjs');
@@ -41,6 +47,7 @@ let dataStartupResult;
 try{dataStartupResult=applyPending(RUNTIME);}catch(error){dialog.showErrorBox('小本本资料需要检查',error.message+'。资料和恢复记录保留在本机，请勿重复载入。');app.quit();return;}
 // Read visual preferences again after a confirmed restore/reset.
 try{settings=readSettings(JSON.parse(fs.readFileSync(settingsPath,'utf8')));}catch{settings=readSettings(null);}
+let showStatus = settings.showStatus;
 let panel, debug, reader, pet, cloud, worker, tray, origin, dragStart = null, quitting = false, scale = settings.scale;
 let readerDraft = '', readerBoundsTimer;
 try { const draft = JSON.parse(fs.readFileSync(path.join(RUNTIME, 'conversation-draft.json'), 'utf8')).text; if (typeof draft === 'string' && draft.length <= 4000) readerDraft = draft; } catch {}
@@ -68,14 +75,25 @@ function runtimeContext(drawerId = 'general') { const value = { ...companion.sta
 const chatService = new ChatService({ root: path.join(RUNTIME, 'chat'), context: runtimeContext, ledger, memory: memoryService, growth, budget: budgetGuard, factory: options => new HarnessProvider({ ...options, agentBridge: agentService }) });
 growth.on('update',value=>{ if(panel&&!panel.isDestroyed()) panel.webContents.send('host:growth',{revision:value.revision,personaRevision:value.personaRevision}); if(reader&&!reader.isDestroyed()) reader.webContents.send('host:growth',{revision:value.revision}); });
 const dataService=new DataService({root:RUNTIME,memory:memoryService,snapshot:()=>{growth.syncPersona();growth.reconcileArchives();saveSettings();saveReaderBounds();chatService.save();ledger.save();return {'companion-settings.json':validateCompanion(companion.state()),'budget-settings.json':{...budgetGuard.settings},'speech-output-settings.json':{...tts.settings,schemaVersion:2},'voice-module-settings.json':{selection:naturalVoice.selection},'presence-settings.json':JSON.parse(fs.readFileSync(settingsPath,'utf8')),'growth-state.json':structuredClone(growth.value)};}});
-function dataIdle(){if(chatService.state().busy||agentService.state().pending||speech.state().active||tts.state().active||creatingVoice||savingVoice||balanceQuery||budgetGuard.pending)throw Error('等她说完、录音和声音准备结束后，再整理小本本。');}
+function dataIdle(){if(chatService.state().busy||agentService.state().pending||speech.state().active||tts.state().active||singing.active||creatingVoice||savingVoice||balanceQuery||budgetGuard.pending)throw Error('等她说完、唱完或录音结束后，再整理小本本。');}
 function guardedHandle(channel,handler){ipcMain.handle(channel,(event,...args)=>{const win=allowed(event),windows={'chat-command':[debug,reader],'tts-command':[panel,cloud,reader],'draft-save':[reader,cloud],'growth-command':[panel,cloud],'drawer-create':[reader],'settings-command':[panel,debug],'cloud-send':[cloud],'speech-command':[debug],'agent-command':[panel,debug]};if(!(windows[channel.slice(5)]||[panel]).includes(win))throw Error('无效宿主来源');if(dataService.busy)return {ok:false,error:'小本本正在整理，先完成或取消这次操作吧。'};return handler(event,...args);});}
 budgetGuard.on('update', value => { if (panel && !panel.isDestroyed()) panel.webContents.send('host:budget', value); });
 chatService.on('tool', ({ sessionId, event }) => agentService.note(sessionId, event));
 let lastPermissionId, lastQuestionId, questionPaintTimer; const questionPainted = new Set();
+const reactions=new ReactionService(RUNTIME, character); reactions.available=()=>!dataService.busy; agentService.reactions=reactions;
+let reactionFeedback=null;
+const editingTools = new Set(['edit', 'write', 'multiedit', 'applypatch', 'editfile', 'writefile', 'notebookedit']);
+function agentPresence({ revision, active, pending, tools }) {
+  const editing = active && tools.some(tool => tool.status === 'running' &&
+    editingTools.has(tool.name.toLowerCase().replace(/[_-]/g, '')));
+  return { revision, active, pending, editing };
+}
+reactions.on('play',value=>{if(pet&&!pet.isDestroyed())pet.webContents.send('host:reaction',value);});
+reactions.on('stop',()=>{if(pet&&!pet.isDestroyed())pet.webContents.send('host:reaction',{kind:'stop'});});
+reactions.on('reduced',value=>{if(pet&&!pet.isDestroyed())pet.webContents.send('host:reaction',{kind:'reduced',value});});
 agentService.on('update', value => {
   for (const win of [panel, debug]) if (win && !win.isDestroyed()) win.webContents.send('host:agent', value);
-  if (pet && !pet.isDestroyed()) pet.webContents.send('host:agent', { revision: value.revision, active: value.active, pending: value.pending });
+  if (pet && !pet.isDestroyed()) pet.webContents.send('host:agent', agentPresence(value));
   const state = agentService.questions.state(), expired = state.requests.findLast(r => r.status === 'timed-out');
   if (expired?.turnId === chatService.generationId && chatService.state().busy) void chatService.stop('追问等待超时，没有收到答案或授权；本轮已停止，可重新发起。');
   if (reader && !reader.isDestroyed()) reader.webContents.send('host:questions', state);
@@ -93,6 +111,75 @@ const speech = new SpeechService();
 const naturalVoice = new CosyVoiceModule({ root: RUNTIME, fallback: systemSpeech });
 const voiceProfiles = new VoiceProfiles(RUNTIME);
 const tts = new TtsService({ root: RUNTIME, defaultVoice: naturalVoice.resources() ? voiceProfiles.defaultVoice() || undefined : undefined, backend: (input, signal) => naturalVoice.backend(input, signal) });
+const singingRuntime = checkId ? new CosyVoiceModule({ root:path.join(ROOT, '.runtime') }) : naturalVoice;
+const neteasePartition='persist:singing-netease';
+const neteaseSession=()=>session.fromPartition(neteasePartition);
+let neteaseLoginWindow;
+function loginNetease(parent){
+  if(neteaseLoginWindow&&!neteaseLoginWindow.isDestroyed()){
+    neteaseLoginWindow.focus();
+  }else{
+    const win=new BrowserWindow({parent,width:1000,height:760,autoHideMenuBar:true,title:'网易云音乐登录',
+      webPreferences:{partition:neteasePartition,sandbox:true,contextIsolation:true,nodeIntegration:false}});
+    neteaseLoginWindow=win;
+    const allowedHosts=new Set(['music.163.com','y.music.163.com','reg.163.com','dl.reg.163.com','passport.163.com','id.163.com']);
+    const allowed=url=>{
+      try{const address=new URL(url);return address.protocol==='https:'&&allowedHosts.has(address.hostname);}catch{return false;}
+    };
+    const check=(event,url)=>{if(!allowed(event.url??url))event.preventDefault();};
+    win.webContents.on('will-navigate',check);
+    win.webContents.on('will-redirect',check);
+    win.webContents.setWindowOpenHandler(({url})=>{
+      if(allowed(url))void win.loadURL(url).catch(()=>{});
+      return {action:'deny'};
+    });
+    win.once('closed',()=>{neteaseLoginWindow=undefined;});
+    void win.loadURL('https://music.163.com/').catch(()=>{if(!win.isDestroyed())win.close();});
+  }
+  return new Promise(resolve=>neteaseLoginWindow.once('closed',resolve));
+}
+const singing = new SingingService({
+  root: path.join(RUNTIME, 'singing'),
+  reducedMotion: () => reactions.value.reducedMotion===true,
+  separationRoot: path.join(ROOT,'.runtime','components','singing-separation'),
+  ncmdumpRoot: path.join(ROOT,'.runtime','components','singing-ncmdump'),
+  defaultMusicFolder: path.join(checkId?RUNTIME:path.join(ROOT,'.runtime'),'singing','local-music'),
+  systemMusicFolder: () => app.getPath('music'),
+  neteaseClient: async () => {
+    try {
+      const handler=await app.getApplicationInfoForProtocol('orpheus://song/1');
+      return !!handler.path&&fs.existsSync(handler.path);
+    } catch { return false; }
+  },
+  neteaseAccount:{
+    connected:async()=> (await neteaseSession().cookies.get({url:'https://music.163.com/',name:'MUSIC_U'})).length>0,
+    membership:()=>membershipWithAccount((url,options)=>neteaseSession().fetch(url,options)),
+    download:(track,target,signal)=>downloadWithAccount((url,options)=>neteaseSession().fetch(url,options),track,target,signal),
+  },
+  coach: input => proposeSinging({...input,root:path.join(RUNTIME,'singing','coach'),budget:budgetGuard,chat:chatService,ledger}),
+  resources: () => singingRuntime.resources(),
+  profile: () => {
+    const selected = tts.settings.voice.startsWith('cosyvoice3:voice-') ? tts.settings.voice : voiceProfiles.defaultVoice();
+    try { return selected && voiceProfiles.find(selected.slice('cosyvoice3:'.length)); } catch { return null; }
+  },
+  canStart: () => voiceAllowed() && presence.ready && !dataService.busy && !switchingMode && !chatService.provider && !chatService.state().busy &&
+    !agentService.state().pending && !agentService.state().active && !speech.state().active && !tts.state().active,
+  prepareGpu: () => naturalVoice.suspendWarmup(),
+  releaseGpu: () => naturalVoice.resumeWarmup()
+});
+agentService.singing = singing;
+reactions.on('reduced',()=>singing.update());
+let singingInvitation;
+singing.on('update', value => {
+  for (const win of [pet, panel, cloud]) if (win && !win.isDestroyed()) win.webContents.send('host:singing', value);
+  if(value.suggestion && value.suggestion.token !== singingInvitation && !chatService.state().busy && !agentService.state().active && !pendingQuestion()) {
+    singingInvitation=value.suggestion.token;
+    showCloud({id:'singing:'+singingInvitation,kind:'singing',text:`我想${value.suggestion.mode==='original'?'放一首':'为你唱'}《${value.suggestion.title}》，可以吗？`});
+  } else if(!value.suggestion && cloudValue?.kind==='singing') showCloud(null);
+});
+singing.on('audio', value => { if (pet && !pet.isDestroyed()) pet.webContents.send('host:singing-audio', value); });
+const singingTimer = setInterval(() => singing.tick(), 500);
+singingTimer.unref();
 // Migrate the old separate backend choice without overwriting a saved unified voice choice.
 if (!tts.hasUnifiedChoice && naturalVoice.selection === 'cosyvoice3' && !tts.settings.voice.startsWith('cosyvoice3:')) tts.settings.voice = 'cosyvoice3:official-demo';
 let voiceReference, creatingVoice = false, savingVoice = false;
@@ -103,12 +190,12 @@ function voiceChoice(voice) {
 }
 async function configureVoice() { return naturalVoice.configure({ enabled: tts.settings.enabled, ...voiceChoice(tts.settings.voice) }); }
 async function saveVoice(value) {
-  if (savingVoice) throw Error('声音设置正在保存，请稍候');
+  if (savingVoice || singing.active) throw Error('请等声音准备结束，或先停下唱歌。');
   const next = tts.validate(value); voiceChoice(next.voice);
   savingVoice = true;
   try {
     if (!next.enabled) await naturalVoice.configure({ enabled: false, ...voiceChoice(next.voice) });
-    const result = await tts.save(next); await configureVoice(); return result;
+    const result = await tts.save(next); await configureVoice(); singing.update(); return result;
   } finally { savingVoice = false; }
 }
 naturalVoice.on('update', value => { if (panel && !panel.isDestroyed()) panel.webContents.send('host:voice-module', value); });
@@ -148,6 +235,8 @@ async function toggleCommunication() {
   try {
     const next = companion.state().communicationMode === 'text' ? 'voice' : 'text';
     companion.save({ ...companion.state(), communicationMode: next });
+    singing.clearSuggestion();
+    await singing.stopAndWait();
     await tts.stop();
     if (speech.state().active) await speech.cancel();
     showCloud(null); updateTray(); if (pendingQuestion()) { cloudDismissedId = null; showPendingQuestion(); }
@@ -159,12 +248,14 @@ function pendingQuestion() { return agentService.questions.pending.values().next
 function cloudQuestions(state) { return { revision: state.revision, error: state.error, requests: state.requests.filter(r => r.status === 'waiting').slice(0, 1) }; }
 function showPendingQuestion() { const row = pendingQuestion(); if (row) showCloud({ id: row.id, kind: 'question', text: row.questions[0].question, notice: row.voiceNotice || '' }); }
 function readQuestion(row, q, force = false) {
-  if (!voiceAllowed() || !tts.settings.enabled || speech.state().active) return false;
+  if (!voiceAllowed() || !tts.settings.enabled || speech.state().active || singing.active) return false;
   const key = row.id + ':' + q.id; if (!force && lastQuestionReadKey === key) return true; lastQuestionReadKey = key;
   void tts.speak({ text: questionSpeech(q, row.questions.indexOf(q), row.questions.length), messageId: 'question:' + key, conversationId: row.sessionId, generationId: row.turnId }); return true;
 }
 async function toggleListening() {
   if (companion.state().communicationMode === 'text') throw Error('当前为打字交流，请右键选择“能说话了”后使用语音');
+  singing.clearSuggestion();
+  await singing.stopAndWait();
   await tts.stop();
   if (!speech.state().active) { const row = pendingQuestion(); if (row) { const q = row.questions.find(q => row.id === questionFocus?.id && q.id === questionFocus.questionId) || row.questions[0]; questionSpeechTarget = { id: row.id, sessionId: row.sessionId, turnId: row.turnId, connectionId: row.connectionId, questionId: q.id, revision: row.drafts?.[q.id]?.revision || 0 }; } else questionSpeechTarget = null; }
   speech.toggle(); if (questionSpeechTarget && !questionSpeechTarget.recordingId) questionSpeechTarget.recordingId = speech.recordingId;
@@ -183,7 +274,7 @@ function showCloud(value, duration = 0) {
   if (value && (value.id === cloudDismissedId || pendingQuestion() && value.kind !== 'question' || cloudValue?.kind === 'input' && !['input','question'].includes(value.kind))) return;
   if (value && value.id !== cloudValue?.id) { cloudMeasurement = null; cloudSize = { width: 440, height: 260 }; }
   clearTimeout(cloudTimer); cloudValue = value;
-  if (cloud && !cloud.isDestroyed()) { const interactive = ['input','question','welcome'].includes(value?.kind); if (cloud.isFocusable() !== interactive) cloud.setFocusable(interactive); cloud.setIgnoreMouseEvents(!interactive, { forward: true }); cloud.webContents.send('host:cloud', value); }
+  if (cloud && !cloud.isDestroyed()) { const interactive = ['input','question','welcome','singing'].includes(value?.kind); if (cloud.isFocusable() !== interactive) cloud.setFocusable(interactive); cloud.setIgnoreMouseEvents(!interactive, { forward: true }); cloud.webContents.send('host:cloud', value); }
   positionCloud();
   if (duration) { const hide = () => { if (cloudHover || cloudValue?.kind === 'input' || chatService.state().busy || agentService.state().pending || tts.state().active) cloudTimer = setTimeout(hide, 1000); else showCloud(null); }; cloudTimer = setTimeout(hide, duration); }
 }
@@ -217,11 +308,19 @@ speech.on('update', value => {
     if (speechAutoSentId !== value.recordingId) showCloud({ id: value.recordingId + 'transcript', kind: 'input', text: '', silent: true });
   } else if (value.error) showCloud({ id: String(Date.now()), kind: 'status', text: value.error }, 10000); else showCloud(null);
 });
+function chatPresence({ revision, phase, busy, conversationId, generationId, messages }) {
+  const latest = busy && messages.findLast(row => row.role === 'assistant' && row.generationId === generationId);
+  return { revision, phase, busy, conversationId, generationId, replying: latest?.status === 'streaming' };
+}
 chatService.on('update', update => {
+  if (['connecting','stopping','cancelled','error','idle'].includes(update.phase)) {
+    if (singing.suggestion?.turn !== update.generationId || update.phase !== 'connecting') singing.clearSuggestion();
+    if (update.phase === 'connecting') singing.stop();
+  }
   if (update.phase === 'connecting' && update.generationId !== lastTtsGeneration) { lastTtsGeneration = update.generationId; void tts.stop(); }
   if (['stopping', 'cancelled', 'error', 'idle'].includes(update.phase)) void tts.stop();
-  for (const win of [panel, debug, reader]) if (win && !win.isDestroyed()) win.webContents.send('host:chat', win === panel ? { revision: update.revision, busy: update.busy } : update);
-  if (pet && !pet.isDestroyed()) pet.webContents.send('host:chat', { revision: update.revision, phase: update.phase, busy: update.busy });
+  for (const win of [panel, debug, reader]) if (win && !win.isDestroyed()) win.webContents.send('host:chat', win === panel ? { revision: update.revision, busy: update.busy, model: update.model } : update);
+  if (pet && !pet.isDestroyed()) pet.webContents.send('host:chat', chatPresence(update));
   const last = update.messages.at(-1);
   if (update.phase === 'completed' && last?.role === 'assistant' && last.generationId === update.generationId && last.id !== lastAutoSpoken) {
     lastAutoSpoken = last.id;
@@ -233,17 +332,21 @@ chatService.on('update', update => {
   else if (update.phase === 'connecting') showCloud({ id: String(update.revision), kind: 'status', text: '让我想一想…' });
 
 });
-function presenceInfo() { return { ...presence, characterName: CHARACTER_NAME, paused, scale, alwaysOnTop, topmostApplied: !!pet && !pet.isDestroyed() && pet.isAlwaysOnTop(), visible: !!pet && !pet.isDestroyed() && pet.isVisible() && !suspended }; }
-function publishPresence() { if (debug && !debug.isDestroyed()) debug.webContents.send('host:presence', presenceInfo()); }
+function presenceInfo() { return { ...presence, characterName: CHARACTER_NAME, characterVariant: character, showStatus, paused, scale, alwaysOnTop, topmostApplied: !!pet && !pet.isDestroyed() && pet.isAlwaysOnTop(), visible: !!pet && !pet.isDestroyed() && pet.isVisible() && !suspended }; }
+function publishPresence() { if (panel && !panel.isDestroyed()) panel.webContents.send('host:presence', presenceInfo()); }
 function writeHostInfo() { fs.writeFileSync(path.join(RUNTIME, 'host-info.json'), JSON.stringify({ ready: true, origin, pid: process.pid, renderer: 'native-presence-v1', host_revision: require('./lib/product.cjs').version, model_ready: presence.ready })); }
 function lifecycle() {
-  if (!voiceAllowed()) void tts.stop();
+  if (!voiceAllowed()) { void tts.stop(); singing.stop(); }
   if (pet && !pet.isDestroyed()) pet.webContents.send('host:lifecycle', { paused, visible: pet.isVisible() && !suspended });
   publishPresence();
   positionCloud();
 }
 function saveSettings() {
-  if (pet && !pet.isDestroyed()) fs.writeFileSync(settingsPath, JSON.stringify({ scale, alwaysOnTop, position: { x: pet.getContentBounds().x, y: pet.getContentBounds().y } }, null, 2));
+  if (!pet || pet.isDestroyed()) return;
+  const {x,y}=pet.getContentBounds();
+  const next=settingsPath+'.tmp';
+  fs.writeFileSync(next, JSON.stringify({ geometryVersion: 2, scale, alwaysOnTop, showStatus, position: {x,y} }, null, 2));
+  fs.renameSync(next,settingsPath);
 }
 function applyStacking(raise = false) {
   if (!pet || pet.isDestroyed() || quitting) return;
@@ -279,12 +382,23 @@ function finishDrag() {
 function showPet() {
   pet.showInactive(); applyStacking(true); lifecycle();
 }
-function openInfo(page) { if (typeof page === 'string' && ['settings', 'memory', 'voice', 'food'].includes(page)) { panelPage = page; panel.webContents.send('host:panel-page', page); } panel.show(); panel.focus(); }
+function openInfo(page) {
+  if (typeof page === 'string' && ['settings', 'memory', 'voice', 'food', 'actions', 'singing'].includes(page)) {
+    panelPage = page;
+    panel.webContents.send('host:panel-page', page);
+  }
+  if (!panel.isVisible()) panel.maximize();
+  if (panel.isMinimized()) panel.restore();
+  panel.show();
+  panel.focus();
+}
 function openDebug() { debug.show(); debug.focus(); }
 function saveReaderBounds() { if (reader && !reader.isDestroyed()) fs.writeFileSync(path.join(RUNTIME, 'reader-bounds.json'), JSON.stringify(reader.getNormalBounds())); }
-function openReader() { const current = reader.getNormalBounds(), area = screen.getDisplayMatching(current).workArea; reader.setBounds(clampBounds({ ...current, width: Math.min(current.width, area.width), height: Math.min(current.height, area.height) }, area)); reader.show(); reader.focus(); }
+function openReader() { const current = reader.getNormalBounds(), area = screen.getDisplayMatching(current).workArea; reader.setBounds(clampBounds({ ...current, width: Math.min(current.width, area.width), height: Math.min(current.height, area.height) }, area)); reader.show(); reader.focus();
+  setTimeout(()=>{ if(!quitting&&reader.isVisible()&&!cloudValue&&!chatService.state().busy) { try { const invitation=growth.welcome(); if(invitation) showCloud(invitation); } catch {} } },700);
+}
 function setDraft(text) { readerDraft = text; fs.writeFileSync(path.join(RUNTIME, 'conversation-draft.json'), JSON.stringify({ text }), { mode: 0o600 }); for (const win of [reader, cloud]) if (win && !win.isDestroyed()) win.webContents.send('host:draft', text); }
-function menuItems() { return presenceMenu({ alwaysOnTop, textMode: companion.state().communicationMode === 'text', toggleCommunication, openInfo: () => openInfo('settings'), openFood: () => openInfo('food'), openReader, setTopmost, quit: () => app.quit() }); }
+function menuItems() { return presenceMenu({ alwaysOnTop, textMode: companion.state().communicationMode === 'text', toggleCommunication, openInfo: () => openInfo('settings'), openFood: () => openInfo('food'), openSinging: () => openInfo('singing'), openReader, setTopmost, quit: () => app.quit() }); }
 function updateTray() { if (tray) tray.setContextMenu(Menu.buildFromTemplate([...menuItems(), { type: 'separator' }, { label: '显示/隐藏角色', click: () => pet.isVisible() ? pet.hide() : showPet() }])); }
 function openCharacterMenu() {
   if (menuOpen || !pet.isVisible()) return false;
@@ -314,7 +428,7 @@ async function createWindows(info) {
   taskLink = new TaskLink(info);
   taskLink.on('update', update => { for (const win of [pet, debug]) if (win && !win.isDestroyed()) win.webContents.send('host:task', update); });
   const preferences = { preload: path.join(ROOT, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' };
-  panel = new BrowserWindow({ width: 620, height: 850, minWidth: 480, minHeight: 580, show: false, icon: iconPath, backgroundColor: '#f4f6fa', title: '她的小本本', autoHideMenuBar: true, webPreferences: { ...preferences, backgroundThrottling: true } });
+  panel = new BrowserWindow({ width: 1160, height: 850, minWidth: 480, minHeight: 580, show: false, icon: iconPath, backgroundColor: '#f4f6fa', title: '她的小本本', autoHideMenuBar: true, webPreferences: { ...preferences, backgroundThrottling: true } });
   protect(panel);
   debug = new BrowserWindow({ width: 680, height: 850, minWidth: 480, minHeight: 580, show: false, icon: iconPath, backgroundColor: '#f4f6fa', title: '她的调试页', autoHideMenuBar: true, webPreferences: preferences });
   protect(debug);
@@ -335,12 +449,29 @@ async function createWindows(info) {
   setPetMouseIgnored(true);
   screen.on('display-metrics-changed', () => { if (pet && !pet.isDestroyed()) setPetBounds(pet.getContentBounds()); });
   screen.on('display-removed', () => { if (pet && !pet.isDestroyed()) setPetBounds(pet.getContentBounds()); });
-  ipcMain.handle('host:show-pet', event => { allowed(event, debug); showPet(); return true; });
+  ipcMain.handle('host:show-pet', event => { allowed(event, panel); showPet(); return true; });
   ipcMain.handle('host:open-debug', event => { allowed(event, panel); openDebug(); return true; });
   ipcMain.handle('host:show-panel', event => { allowed(event, pet); openInfo(); return true; });
   ipcMain.handle('host:context-menu', event => { allowed(event, pet); return openCharacterMenu(); });
   ipcMain.on('host:interact', event => { try { allowed(event, pet); applyStacking(true); } catch {} });
-  ipcMain.handle('host:scale', (event, factor) => { allowed(event, debug); if (!Number.isFinite(factor) || factor < .65 || factor > 1.3) return false; placeScale(factor); return true; });
+  ipcMain.handle('host:scale', (event, factor) => { allowed(event, panel); if (!Number.isFinite(factor) || factor < .65 || factor > 1.3) return false; placeScale(factor); return true; });
+  ipcMain.handle('host:conversation-models', event => {
+    allowed(event, panel);
+    const { revision, model, models, busy } = chatService.state();
+    return { revision, model, models, busy };
+  });
+  ipcMain.handle('host:conversation-model', (event, model) => {
+    allowed(event, panel);
+    try {
+      if (dataService.busy) throw Error('等这次设置完成后再试');
+      const before = chatService.state();
+      if (!before.models.some(item => item.id === model)) throw Error('不支持的对话模型');
+      if (model === before.model) return { ok: true, value: model };
+      const value = chatService.command({ action: 'new', model }).model;
+      lastReplyId = null; showCloud(null);
+      return { ok: true, value };
+    } catch (error) { return { ok: false, error: error.message }; }
+  });
   ipcMain.handle('host:mode', (event, mode) => { allowed(event, debug); if (!['legacy-sequence', 'static-v0.10'].includes(mode)) return false; pet.webContents.send('host:mode', mode); return true; });
   ipcMain.on('host:hit', (event, hit, point) => { try {
     allowed(event, pet); const bounds = pet.getContentBounds();
@@ -351,11 +482,101 @@ async function createWindows(info) {
   ipcMain.on('host:drag-start', event => { try { allowed(event, pet); if (dragStart || menuOpen) return; dragStart = { bounds: pet.getContentBounds(), cursor: screen.getCursorScreenPoint() }; setPetMouseIgnored(false); applyStacking(true); } catch {} });
   ipcMain.on('host:drag', event => { try { allowed(event, pet); if (!dragStart) return; const cursor = screen.getCursorScreenPoint(); setPetBounds({ x: dragStart.bounds.x + cursor.x - dragStart.cursor.x, y: dragStart.bounds.y + cursor.y - dragStart.cursor.y }, false); } catch {} });
   ipcMain.on('host:drag-end', event => { try { allowed(event, pet); finishDrag(); saveSettings(); } catch {} });
+  ipcMain.handle('host:reaction-query',async event=>{const win=allowed(event);if(win===pet)return {reducedMotion:reactions.value.reducedMotion===true};if(win!==panel)throw Error('请在动作页管理反应');return {...await reactions.state(),feedback:reactionFeedback};});
+  ipcMain.handle('host:reaction-command',async(event,input)=>{allowed(event,panel);try{if(dataService.busy)throw Error('资料操作期间暂不可用');return {ok:true,value:await reactions.command(input)};}catch(e){return {ok:false,error:e.message};}});
+  ipcMain.on('host:reaction-report',(event,input)=>{allowed(event,pet);reactionFeedback={id:String(input?.id||'').slice(0,80),played:input?.played===true,state:input?.state||null,error:String(input?.error||'').slice(0,160)};});
   ipcMain.handle('host:presence-query', event => { allowed(event); return presenceInfo(); });
+  ipcMain.handle('host:singing-query', event => { allowed(event, panel); return singing.state(); });
+  ipcMain.handle('host:singing-invitation', (event,input) => {
+    allowed(event,cloud);
+    const suggestion=singing.suggestion;
+    if(!suggestion || input?.token!==suggestion.token || Date.now()>=suggestion.expires)return {ok:false,error:'这次邀请已经过期。'};
+    try { if(input.approve===true)singing.start(suggestion.id,suggestion.mode);else singing.clearSuggestion();return {ok:true}; }
+    catch(error){return {ok:false,error:error.message};}
+  });
+  ipcMain.handle('host:singing-player', (event, input) => { allowed(event, pet); return singing.player(input); });
+  guardedHandle('host:singing-command', async (event, input) => {
+    allowed(event, panel);
+    try {
+      switch (input?.action) {
+        case 'play': singing.start(input.id, input.mode || 'sing'); break;
+        case 'pause': singing.pause(); break;
+        case 'resume': singing.resume(); break;
+        case 'stop': singing.clearSuggestion(); singing.stop(); break;
+        case 'configure': {
+          const {enabled,allowDownload,idle}=input.settings;
+          return {ok:true,value:singing.configure({enabled,allowDownload,idle})};
+        }
+        case 'set-enabled': return {ok:true,value:singing.setEnabled(input.enabled)};
+        case 'set-motion': return {ok:true,value:singing.setMotion(input.motion)};
+        case 'dependencies': return {ok:true,value:await singing.dependencies()};
+        case 'set-source': return {ok:true,value:singing.setSource(input.source)};
+        case 'netease-status': return {ok:true,value:await singing.neteaseStatus()};
+        case 'netease-login': await loginNetease(panel);return {ok:true,value:await singing.neteaseStatus()};
+        case 'set-netease-vip': return {ok:true,value:singing.configure({neteaseVip:input.value})};
+        case 'choose-music-folder': {
+          const source=singing.settings.source;
+          const netease=source==='netease';
+          const chosen=await dialog.showOpenDialog(panel,{
+            title:netease?'选择网易云下载文件夹':'选择本地音乐文件夹',
+            defaultPath:singing.musicFolder(source)||undefined,properties:['openDirectory']
+          });
+          if (!chosen.canceled) return {ok:true,value:netease?singing.setNeteaseFolder(chosen.filePaths[0]):singing.setLocalFolder(chosen.filePaths[0])};
+          break;
+        }
+        case 'search': return {ok:true,value:await singing.searchSongs(input.query)};
+        case 'open-music-page': {
+          const match=singing.searchResults.get(input.url);
+          const address=input.source==='ncmdump'?'https://github.com/taurusxin/ncmdump/releases/latest':
+            musicPage(input.id?singing.find(input.id):{source:input.url,page:match?.page,title:match?.title||input.title});
+          await shell.openExternal(address);
+          return {ok:true,value:true};
+        }
+        case 'download': return {ok:true,value:singing.downloadSelection(input.url,link=>{
+          const id=/^https:\/\/music\.163\.com\/song\?id=(\d{1,18})$/.exec(link)?.[1];
+          if(!id)throw Error('歌曲页面不可用。');
+          return shell.openExternal('orpheus://song/'+id);
+        })};
+        case 'train': return {ok:true,value:singing.train(input.id,input.params,input.preview,false,input.target)};
+        case 'analyze': return {ok:true,value:singing.analyze(input.id)};
+        case 'mark-vocal-start': return {ok:true,value:singing.markVocalStart(input.id,input.seconds)};
+        case 'remove-song': return {ok:true,value:singing.removeSong(input.id)};
+        case 'restore-song': return {ok:true,value:singing.restoreSong(input.id)};
+        case 'compare': singing.compare(input.id,input.segment,{draftId:input.draftId,versionId:input.versionId,replace:input.replace}); break;
+        case 'ai-trial': return {ok:true,value:singing.tryWithAI(input.id,input.params,input.segment,input.feedback,input.draftId)};
+        case 'preset-save': return {ok:true,value:singing.savePreset(input.name,input.draftId,input.id)};
+        case 'draft-play': singing.previewDraft(input.id); break;
+        case 'version-play': singing.playVersion(input.id,input.draftId,input.versionId,input.replace); break;
+        case 'draft-save': return {ok:true,value:singing.saveDraft(input.id)};
+        case 'dismiss': singing.clearSuggestion(); break;
+        case 'netease': {
+          await shell.openExternal(musicPage(singing.find(input.id)));
+          break;
+        }
+        case 'import': {
+          const chosen = await dialog.showOpenDialog(panel, { title:'选择歌曲音频', properties:['openFile'], filters:[{ name:'歌曲音频', extensions:['mp3','wav','flac','m4a','ogg','ncm'] }] });
+          if (chosen.canceled) return { ok:true };
+          if (dataService.busy) throw Error('请等小本本整理完再导入。');
+          return { ok:true, value:singing.ingest({file:chosen.filePaths[0]}) };
+        }
+        default: throw Error('点歌操作无效。');
+      }
+      return { ok:true };
+    } catch (error) { return { ok:false, error:error.message }; }
+  });
+  guardedHandle('host:presence-status-visibility', (event, value) => {
+    if (typeof value !== 'boolean') return { ok: false, error: '暂时无法更改状态显示' };
+    const previous = showStatus;
+    showStatus = value;
+    try { saveSettings(); } catch (error) { showStatus = previous; return { ok: false, error: error.message }; }
+    pet.webContents.send('host:presence-status-visibility', value);
+    publishPresence();
+    return { ok: true, value };
+  });
   ipcMain.handle('host:task-query', event => { allowed(event); return taskLink.state(true); });
   ipcMain.handle('host:task-command', async (event, action) => { allowed(event, debug); try { await taskLink.command(action); return { ok: true }; } catch (error) { return { ok: false, error: error.message }; } });
   ipcMain.handle('host:chat-query', event => { const win = allowed(event); if (![debug, reader].includes(win)) throw Error('无效宿主来源'); return chatService.state(); });
-  ipcMain.handle('host:chat-presence', event => { allowed(event, pet); const { revision, phase, busy } = chatService.state(); return { revision, phase, busy }; });
+  ipcMain.handle('host:chat-presence', event => { allowed(event, pet); return chatPresence(chatService.state()); });
   guardedHandle('host:chat-command', (event, input) => { const win = allowed(event); if (![debug, reader].includes(win)) throw Error('无效宿主来源'); try { chatService.command(input); if (input.action === 'new') { lastReplyId = null; showCloud(null); } return { ok: true }; } catch (error) { return { ok: false, error: error.message }; } });
   ipcMain.handle('host:reader-open', event => { const win = allowed(event); if (![panel, cloud, pet, reader].includes(win)) throw Error('无效宿主来源'); openReader(); return true; });
   ipcMain.handle('host:tts-query', event => { allowed(event); return tts.state(); });
@@ -378,7 +599,7 @@ async function createWindows(info) {
       if (!tts.settings.enabled || naturalVoice.selection !== 'cosyvoice3') throw Error('请先开启语音并选择CosyVoice3音色');
       if (!voiceReference || input?.token !== voiceReference.token) throw Error('请重新选择参考录音');
       creatingVoice = true; owned = true; const id = voiceProfiles.prepare(voiceReference.source, input); voiceReference = null;
-      await tts.stop(); await naturalVoice.createProfile(id); const profile = voiceProfiles.find(id);
+      await singing.stopAndWait(); await tts.stop(); await naturalVoice.createProfile(id); const profile = voiceProfiles.find(id); singing.update();
       return { ok: true, profile: { id, name: profile.name, seconds: profile.seconds } };
     } catch (error) { return { ok: false, error: error.message }; } finally { if (owned) creatingVoice = false; }
   });
@@ -387,6 +608,7 @@ async function createWindows(info) {
     try {
       if (input?.action === 'stop') { await tts.stop(); naturalVoice.rewarm(); return { ok: true }; }
       if (!tts.settings.enabled) throw Error('请先在小本本中开启语音');
+      await singing.stopAndWait();
       if (!voiceAllowed()) throw Error('当前不能播放语音；请切回语音模式并显示角色');
       if (input?.action === 'preview' && win === panel) { void tts.speak({ text: '你好呀，我会先把重点说给你听，完整内容可以慢慢看。', messageId: 'voice-preview', preview: true }); return { ok: true }; }
       if (input?.action === 'read' && win === reader) { const message = chatService.messages.find(m => m.id === input.messageId); if (!canSpeakReply(message)) throw Error(message?.voiceUnavailable || '本条没有可用的完整口语稿，请选择文字按需追问'); void tts.speak({ text: message.spokenText, messageId: message.id, conversationId: chatService.sessionId, generationId: message.generationId, preview: true }); return { ok: true }; }
@@ -419,7 +641,7 @@ async function createWindows(info) {
   ipcMain.handle('host:question-draft', (event, input) => { const win = allowed(event); if (![reader, cloud].includes(win)) throw Error('无效宿主来源'); try { return { ok: true, value: agentService.questions.draft(input, win === cloud ? 'cloud' : 'reader') }; } catch (error) { return { ok: false, error: error.message }; } });
   ipcMain.handle('host:question-action', async (event, input) => { const win = allowed(event); if (![reader, cloud].includes(win)) throw Error('无效宿主来源'); try { const { row } = agentService.questions.owned(input); const q = row.questions.find(q => q.id === input.questionId) || row.questions[0]; if (input.action === 'rendered') { if (win === cloud) { questionPainted.add(row.id); if (row.voiceNotice?.startsWith('白云问题卡片暂未显示') || row.voiceNotice?.startsWith('问题卡片显示失败')) { row.voiceNotice = ''; showPendingQuestion(); } if (cloud.isVisible() && (!questionFocus || questionFocus.id !== row.id)) { questionFocus = { id: row.id, questionId: q.id }; readQuestion(row, q); } } } else if (input.action === 'render-failed') { row.voiceNotice = '问题卡片显示失败，可打开聊聊回答；没有默认选择。'; showPendingQuestion(); } else if (input.action === 'show') { cloudDismissedId = null; showPendingQuestion(); } else if (input.action === 'focus') { if (questionFocus?.id !== row.id || questionFocus.questionId !== q.id) { questionFocus = { id: row.id, questionId: q.id }; readQuestion(row, q); } } else if (input.action === 'read') { if (!readQuestion(row, q, true)) throw Error('当前无法读题；请开启语音、切回能说话了，并结束录音后重试。'); } else if (input.action === 'listen') { questionFocus = { id: row.id, questionId: q.id }; await toggleListening(); } else throw Error('问题操作无效'); return { ok: true }; } catch (error) { return { ok: false, error: error.message }; } });
   ipcMain.handle('host:question-answer', async (event, input) => { const win = allowed(event); if (![reader, cloud].includes(win)) throw Error('无效宿主来源'); try { if (String(tts.state().messageId || '').startsWith('question:' + input.id + ':')) await tts.stop(); const ok = agentService.questions.answer(input, { fromDraft: true, surface: win === cloud ? 'cloud' : 'reader' }); if (input.action === 'cancel') await chatService.stop('已取消追问，本轮停止；没有提供答案或授权。'); return { ok }; } catch (error) { return { ok: false, error: error.message }; } });
-  ipcMain.handle('host:agent-query', event => { const win = allowed(event); const state = agentService.state(); return [panel, debug].includes(win) ? { ...state, mode: runtimeContext().agentMode, workspace: runtimeContext().agentWorkspace } : { revision: state.revision, active: state.active, pending: state.pending }; });
+  ipcMain.handle('host:agent-query', event => { const win = allowed(event); const state = agentService.state(); return [panel, debug].includes(win) ? { ...state, mode: runtimeContext().agentMode, workspace: runtimeContext().agentWorkspace } : agentPresence(state); });
   guardedHandle('host:agent-command', async (event, input) => {
     const win = allowed(event); if (![panel, debug].includes(win)) throw Error('无效宿主来源');
     try {
@@ -502,12 +724,12 @@ async function createWindows(info) {
   ipcMain.on('host:cloud-measure', (event, value) => { try { allowed(event, cloud); if (!cloudValue || value?.id !== cloudValue.id || !Number.isFinite(value.contentWidth) || !Number.isFinite(value.naturalHeight) || value.naturalHeight < 20 || value.naturalHeight > 20000 || Math.abs(value.contentWidth - cloudGeometry.content.width) > 2) return; if (cloudMeasurement && Math.abs(cloudMeasurement.naturalHeight - value.naturalHeight) < 2 && Math.abs(cloudMeasurement.contentWidth - value.contentWidth) < 2) return; cloudMeasurement = { contentWidth: value.contentWidth, naturalHeight: value.naturalHeight }; positionCloud(); } catch {} });
   ipcMain.on('host:cloud-hit', (event, value) => { try { allowed(event, cloud); cloudHover = value === true; cloud.setIgnoreMouseEvents(!cloudHover, { forward: true }); } catch {} });
   ipcMain.handle('host:presence-command', (event, command) => {
-    allowed(event, debug);
+    allowed(event, panel);
     if (command === 'hide') { finishDrag(); pet.hide(); }
     else if (command === 'home') { finishDrag(); const a = screen.getPrimaryDisplay().workArea, s = sizeFor(scale); setPetBounds({ x: a.x + a.width - s.width - 12, y: a.y + a.height - s.height - 12 }); showPet(); saveSettings(); }
     else if (command === 'topmost-on' || command === 'topmost-off') setTopmost(command === 'topmost-on');
     else if (command === 'pause' || command === 'resume') { finishDrag(); paused = command === 'pause'; }
-    else if (command === 'reload') { finishDrag(); presence = { ready: false, status: '正在重新加载角色', error: '' }; writeHostInfo(); pet.webContents.reload(); }
+    else if (command === 'reload') { singing.stop(); finishDrag(); presence = { ready: false, status: '正在重新加载角色', error: '' }; writeHostInfo(); pet.webContents.reload(); }
     else if (command === 'quit') { app.quit(); return true; }
     else return false;
     lifecycle(); return true;
@@ -524,12 +746,12 @@ async function createWindows(info) {
     } catch { /* Stale renderer. */ }
   });
   ipcMain.on('host:anchor', (event, value) => { try { allowed(event, pet); if (Number.isFinite(value?.x) && value.x >= .2 && value.x <= .8 && Number.isFinite(value?.y) && value.y >= .5 && value.y <= 1) anchor = { x: value.x, y: value.y }; } catch {} });
-  ipcMain.on('host:head-anchor', (event, value) => { try { allowed(event, pet); if (value?.source === 'Headband-neutral-projection' && [value.x, value.y].every(n => Number.isFinite(n) && n >= 0 && n <= 1)) { headAnchor = { x: value.x, y: value.y }; positionCloud(); } } catch {} });
+  ipcMain.on('host:head-anchor', (event, value) => { try { allowed(event, pet); if (['Headband-neutral-projection', 'Status-label-projection'].includes(value?.source) && [value.x, value.y].every(n => Number.isFinite(n) && n >= 0 && n <= 1)) { headAnchor = { x: value.x, y: value.y }; positionCloud(); } } catch {} });
   pet.on('hide', () => { petHit = null; finishDrag(); lifecycle(); }); pet.on('show', lifecycle);
   pet.on('focus', () => applyStacking(true));
   pet.on('always-on-top-changed', (_, enabled) => { if (alwaysOnTop && !enabled) applyStacking(); });
   pet.webContents.on('did-finish-load', lifecycle);
-  pet.webContents.on('render-process-gone', (_, details) => { finishDrag(); presence = { ready: false, status: '角色渲染进程已停止', error: `原因：${details.reason}；请点击重新加载角色。` }; publishPresence(); openDebug(); });
+  pet.webContents.on('render-process-gone', (_, details) => { singing.stop(); finishDrag(); presence = { ready: false, status: '角色渲染进程已停止', error: `原因：${details.reason}；请点击重新加载角色。` }; publishPresence(); openInfo('actions'); });
   powerMonitor.on('suspend', () => { suspended = true; finishDrag(); void speech.cancel('电脑进入睡眠，倾听已结束'); lifecycle(); });
   powerMonitor.on('resume', () => { suspended = false; setPetBounds(pet.getContentBounds()); lifecycle(); });
   pointerTimer = setInterval(() => {
@@ -556,9 +778,8 @@ async function createWindows(info) {
   await reader.loadURL(origin + '/reader.html');
   await pet.loadURL(origin + '/presence.html');
   await cloud.loadURL(origin + '/cloud.html');
-  setTimeout(()=>{ if(!quitting&&!cloudValue&&!chatService.state().busy) { try { const invitation=growth.welcome(); if(invitation) showCloud(invitation); } catch {} } },700);
   try { await setVoiceShortcut(companion.state().voiceShortcut); } catch (error) { shortcutError = error.message; panel.webContents.send('host:shortcut-error', shortcutError); showCloud({ id: String(Date.now()), kind: 'status', text: shortcutError }, 10000); }
-  setPetBounds(pet.getContentBounds()); showPet(); panel.show();
+  setPetBounds(pet.getContentBounds()); showPet();
   windowsReady = true;
   prepareDesktopShortcut();
   taskLink.connect();
@@ -566,17 +787,20 @@ async function createWindows(info) {
   void configureVoice().catch(error => { naturalVoice.error = error.message; naturalVoice.phase = 'error'; naturalVoice.publish(); });
 }
 app.whenReady().then(() => {
-  worker = utilityProcess.fork(path.join(ROOT, 'server.cjs'), checkId ? ['--presence-check=' + checkId] : [], { stdio: 'pipe', serviceName: 'Desktop Pet Local Executor' });
+  const workerArgs = [];
+  if (checkId) workerArgs.push('--presence-check=' + checkId);
+  worker = utilityProcess.fork(path.join(ROOT, 'server.cjs'), workerArgs, { stdio: 'pipe', serviceName: 'Desktop Pet Local Executor' });
   worker.stdout?.on('data', data => process.stdout.write(data)); worker.stderr?.on('data', data => process.stderr.write(data));
   worker.on('message', message => { if (message.type === 'ready') createWindows(message).catch(error => { console.error(error); app.quit(); }); });
   worker.on('exit', () => { if (!quitting && panel && !panel.isDestroyed()) panel.setTitle(CHARACTER_NAME + ' · 执行器已离线'); });
 });
-app.on('second-instance', () => { if (panel && !panel.isDestroyed()) panel.show(); });
+app.on('second-instance', () => { if (pet && !pet.isDestroyed()) showPet(); });
 app.on('before-quit', async event => {
   if (quitting) return; event.preventDefault(); quitting = true; taskLink?.close(); saveSettings(); clearInterval(pointerTimer); clearTimeout(cloudTimer); clearTimeout(shortcutCaptureTimer); globalShortcut.unregisterAll();
   const timeout = setTimeout(() => { worker?.kill(); app.quit(); }, 6500);
   const workerExit = !worker ? Promise.resolve() : new Promise(resolve => { worker.once('exit', resolve); worker.postMessage('shutdown'); });
   clearTimeout(readerBoundsTimer); saveReaderBounds();
-  await Promise.allSettled([workerExit, chatService.close(), speech.close(), tts.close(), naturalVoice.close(), voiceKeys.close(), agentService.close()]); clearTimeout(timeout); app.quit();
+  clearInterval(singingTimer);
+  await Promise.allSettled([workerExit, singing.stopAndWait(), chatService.close(), speech.close(), tts.close(), naturalVoice.close(), voiceKeys.close(), agentService.close()]); clearTimeout(timeout); app.quit();
 });
 app.on('window-all-closed', () => { if (!quitting) app.quit(); });

@@ -1,35 +1,35 @@
 # 可爱的助手 · Cute-Partner
 
-Windows x64 的 Live2D 桌面伙伴。安装此插件后，可以让 Harness 协助安装基础程序，再启动角色。日常直接在角色窗口中交流、交付任务和查看记忆。
+这个插件让 Harness 检查、安装和启动 Windows x64 桌宠。已经下载 ZIP 并且只需要让角色对话时，可直接按 [3.2.4. 配置 Harness](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README_CN.md#sec324) 操作，跳过插件安装。
 
-## 首次使用
+## 从 Harness 启动
 
-告诉 Harness：“请检查可爱的助手是否已安装；如果没有，先展示安装计划，得到我的确认后安装基础程序，再启动角色。”
+1. 本版插件要求 Harness `0.2.1-rc.2`。在“插件 → 实验性插件 → 更多”启用“自定义插件市场”，再到“发现 → 添加索引源”填入下面的索引地址。详见 [3.2.2. 通过 Harness 插件市场安装](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README_CN.md#sec322)。
+2. 核对索引来源、项目和版本，安装并启用 `dsh-cute-partner`。已有解压版时，将 Windows 用户环境变量 `CUTE_PARTNER_HOME` 设为含 `product.json` 的桌宠根目录并重启 Harness。升级前需备份，参见 [3.2.3. 版本更新](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README_CN.md#upgrade)。
+3. 在已配置模型的 Harness 会话中发送以下请求。
 
-- `cute_partner_status`：检查基础程序，未安装时显示准备方式。
-- `cute_partner_install`：先返回下载大小与位置；你确认后，以 `confirm: true` 安装。
-- `cute_partner_start`：启动角色。首次成功加载后会创建“哦鲸鲸”桌面图标。
+> 请检查 Cute-Partner 的安装状态。若已安装，请启动桌宠。若尚未安装，请先显示下载大小和目录，待我确认后安装并启动。
 
-基础程序包含 Electron、默认角色和预置音色，校验下载文件的 SHA-256 后安装到当前用户的 `CutePartner` 目录，不需要另行安装 Node.js 或 pnpm。模型账户由本机 Harness 管理。
+基础包安装到 `%LOCALAPPDATA%\CutePartner` 下的版本目录。桌宠使用独立会话。右键“睡觉去吧”退出。卸载插件保留程序与资料。可选组件参见 [3.4. 语音组件安装](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README_CN.md#sec34) 和 [3.5. 歌唱组件](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README_CN.md#sec35)。
 
-语音识别与 CosyVoice3 按需安装，见[3.4. 语音组件安装](https://github.com/suzuran0y/Cute-Partner/blob/main/README_CN.md#sec34)。卸载此插件保留独立桌面程序和个人资料；退出角色使用角色菜单。
+## 索引地址 / Index URL
 
-已有独立安装时，也可将 `CUTE_PARTNER_HOME` 指向项目根目录。当前验证基线为 Harness `0.2.1-rc.2`。
+```text
+https://raw.githubusercontent.com/suzuran0y/Cute-Partner/v1.1.0/integrations/harness/market-index.json
+```
 
----
+| 工具 / Tool | 功能 | Function |
+| --- | --- | --- |
+| `cute_partner_status` | 检查已有安装或显示安装计划 | Check the installation or display a plan |
+| `cute_partner_install` | 经确认后下载、校验并安装基础包 | Download, verify, and install the base application after approval |
+| `cute_partner_start` | 请求启动独立桌宠 | Request a separate desktop session |
 
-# Cute-Partner
+## Launch from Harness
 
-A Windows x64 Live2D desktop companion. This plugin helps install the base application and launch the character. Everyday conversation, tasks, and memory live in the character window.
+The plugin manages installation and startup on Windows x64. To chat from an extracted ZIP, skip the plugin and follow [3.2.4. Configure Harness](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README.md#sec324).
 
-Ask Harness to check the installation, show the installation plan, install after your approval, and launch the character.
+1. This plugin requires Harness `0.2.1-rc.2`. Enable Custom plugin markets under Plugins → Experimental plugins → More. In Discover, add the index URL above. See [3.2.2. Install from the Harness Plugin Market](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README.md#sec322).
+2. Verify the source and install and enable `dsh-cute-partner`. For an existing ZIP installation, set the Windows user environment variable `CUTE_PARTNER_HOME` to the application root containing `product.json` and restart Harness. Back up older installations first using [3.2.3. Version Updates](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README.md#upgrade).
+3. Ask Harness to check for Cute-Partner and launch it. If missing, request a download size and destination before approving installation.
 
-- `cute_partner_status` checks the base installation.
-- `cute_partner_install` shows the plan first; `confirm: true` downloads and installs it after approval.
-- `cute_partner_start` launches the character, which creates a desktop shortcut on its first successful load.
-
-The base package includes Electron, the default character, and voice presets. The installer verifies SHA-256 and installs under the current user's `CutePartner` directory. No separate Node.js or pnpm installation is needed for the base application. Harness manages model credentials locally.
-
-Speech recognition and CosyVoice3 are optional; see [3.4. Optional Voice Components](https://github.com/suzuran0y/Cute-Partner/blob/main/README.md#sec34). Removing this plugin retains the independent application and personal data. Exit the character from its own menu.
-
-Set `CUTE_PARTNER_HOME` to use an existing installation. The current validation baseline is Harness `0.2.1-rc.2`.
+The base application uses a versioned directory under `%LOCALAPPDATA%\CutePartner` and an independent session. Right-click the character and select 睡觉去吧 to quit. Removing the plugin preserves the desktop application and data. See [3.4. Optional Voice Components](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README.md#sec34) and [3.5. Singing components](https://github.com/suzuran0y/Cute-Partner/blob/v1.1.0/README.md#sec35).

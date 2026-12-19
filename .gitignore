@@ -35,8 +35,12 @@ dist/
 !/apps/desktop/assets/voice-presets/voice-cebd7005-393d-43f1-8412-90570c3ab505/reference.wav
 !/apps/desktop/assets/voice-presets/voice-cebd7005-393d-43f1-8412-90570c3ab505/prompt.pt
 *.moc3
+!/characters/default/model/v101/character.moc3
 !/characters/default/model/character.cdi3.json
 !/characters/default/model/character.moc3
+!/characters/default/model/b-rest/character.moc3
+!/characters/default/model/b-folded/character.moc3
+!/characters/default/model/b-r01/head-v3.moc3
 !/characters/default/model/character.model3.json
 !/characters/default/model/expressions/concerned.exp3.json
 !/characters/default/model/expressions/curious.exp3.json

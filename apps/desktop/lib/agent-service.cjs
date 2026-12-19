@@ -15,7 +15,7 @@ function run(executable, args, { cwd, input, signal, timeout = 30000, nodeMode =
 }
 class AgentService extends EventEmitter {
   constructor({ root, sourceRoot, memory, growth, budgetCheck = async () => ({ allowed: true }) }) { super(); this.root = root; this.sourceRoot = sourceRoot; this.budgetCheck = budgetCheck; this.memory = memory; this.growth = growth; this.leases = new Map(); this.requests = new Map(); this.tools = []; this.revision = 0; this.upgrades = new Map(); this.questions = new QuestionService({ root }); this.questions.on('update', () => this.publish()); }
-  state() { return { revision: this.revision, runtime: this.runtime ? { ...this.runtime } : null, requests: [...this.requests.values()].map(({ resolve, timer, lease, response, ...publicValue }) => publicValue).concat(this.questions.state().requests.filter(r => r.status === 'waiting')), tools: this.tools.slice(-60), active: this.tools.some(tool => tool.status === 'running'), pending: this.requests.size > 0 || this.questions.pending.size > 0 }; }
+  state() { return { revision: this.revision, runtime: this.runtime ? { ...this.runtime } : null, requests: [...this.requests.values()].map(({ resolve, timer, lease, response, ...publicValue }) => publicValue).concat(this.questions.state().requests.filter(r => r.status === 'waiting')), tools: this.tools.slice(-60), active: this.tools.some(tool => tool.status === 'running' && tool.name !== 'character_reaction'), pending: this.requests.size > 0 || this.questions.pending.size > 0 }; }
   publish() { this.revision++; this.emit('update', this.state()); }
   audit(value) { fs.mkdirSync(this.root, { recursive: true }); fs.appendFileSync(path.join(this.root, 'execution-log.jsonl'), JSON.stringify({ at: Date.now(), ...value }) + '\n', { mode: 0o600 }); }
   note(sessionId, event) {
@@ -69,6 +69,8 @@ class AgentService extends EventEmitter {
       if (f.type === 'end') frame.outcome = f.outcome?.kind === 'committed' && ['assistant/message', 'assistant/attempt'].includes(f.outcome.eventType) && Number.isSafeInteger(f.outcome.seq) ? { kind: 'committed', eventType: f.outcome.eventType, seq: f.outcome.seq } : { kind: 'abandoned' };
       lease.onStream?.(frame); return { received: true };
     }
+    if (input.action === 'reaction') { if(!this.reactions)throw Error('表达模块未就绪'); return this.reactions.execute(lease,input); }
+    if (input.action === 'singing') { if (!this.singing) throw Error('唱歌组件未就绪'); return this.singing.request(lease, input); }
     if (input.action === 'budget-check') return this.budgetCheck();
     if (input.action === 'hello') { const tools = Array.isArray(input.tools) ? input.tools.filter(name => typeof name === 'string') : []; this.runtime = { mode: lease.mode, sandbox: lease.mode === 'desktop' ? 'danger-full-access' : 'workspace-write', workspace: lease.workspace, sessionId: lease.sessionId, connected: true, approvalConnected: true, tools }; lease.markReady({ tools, streaming: input.streamVersion === 1 }); this.publish(); return { connected: true }; }
     if (input.action === 'question') return this.questions.ask(lease, input, response);

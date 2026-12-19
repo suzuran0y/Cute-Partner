@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "title": "小星星",
+  "bpm": 112,
+  "notes": [
+    {"lyric":"一","midi":60,"beats":1}, {"lyric":"闪","midi":60,"beats":1},
+    {"lyric":"一","midi":67,"beats":1}, {"lyric":"闪","midi":67,"beats":1},
+    {"lyric":"小","midi":69,"beats":1}, {"lyric":"星","midi":69,"beats":1},
+    {"lyric":"星","midi":67,"beats":2}, {"lyric":"","beats":0.5},
+    {"lyric":"蓝","midi":65,"beats":1}, {"lyric":"色","midi":65,"beats":1},
+    {"lyric":"海","midi":64,"beats":1}, {"lyric":"上","midi":64,"beats":1},
+    {"lyric":"亮","midi":62,"beats":1}, {"lyric":"晶","midi":62,"beats":1},
+    {"lyric":"晶","midi":60,"beats":2}
+  ]
+}

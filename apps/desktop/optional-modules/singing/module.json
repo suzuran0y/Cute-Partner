@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "moduleId": "character-singing",
+  "moduleVersion": "0.1.0",
+  "protocolVersion": 1,
+  "capabilities": ["song-library", "original-playback", "voice-conversion", "preview", "idle-events"],
+  "backend": "cosyvoice3-vc",
+  "requires": ["compatible-local-cosyvoice3", "saved-character-voice", "ffmpeg"],
+  "optional": true,
+  "distributionStatus": "bundled-code-optional-models"
+}

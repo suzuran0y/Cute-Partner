@@ -10,4 +10,4 @@ const desktopEnv = { ...process.env }; delete desktopEnv.ELECTRON_RUN_AS_NODE;
 const child = spawn(executable, [root], { cwd: root, env: desktopEnv, detached: true, windowsHide: true, stdio: ['ignore', log, log] });
 child.on('error', error => { console.error('启动失败：' + error.message); process.exitCode = 1; });
 child.unref(); fs.closeSync(log);
-console.log('已启动可爱的助手；关闭小档案后继续驻留，右键角色或托盘选择“睡觉去吧”可完全退出。');
+console.log('已启动可爱的助手；右键角色可打开小本本，右键角色或托盘选择“睡觉去吧”可完全退出。');

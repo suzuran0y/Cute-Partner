@@ -1,4 +1,4 @@
-param()
+param([string]$LocalArchive)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -11,7 +11,12 @@ if ((Get-Item -LiteralPath $parent).Attributes -band [IO.FileAttributes]::Repars
 $work = Join-Path $parent ('install-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 $zip = Join-Path $work 'download.zip'
-Invoke-WebRequest -UseBasicParsing -Uri $release.url -OutFile $zip -TimeoutSec 600
+if ($LocalArchive) {
+  # An unpublished candidate goes through the same length, SHA and entry checks.
+  Copy-Item -LiteralPath $LocalArchive -Destination $zip -ErrorAction Stop
+} else {
+  Invoke-WebRequest -UseBasicParsing -Uri $release.url -OutFile $zip -TimeoutSec 600
+}
 if ((Get-Item -LiteralPath $zip).Length -ne $release.bytes) { throw 'Download size mismatch.' }
 $hashStream = [IO.File]::OpenRead($zip)
 $hasher = [Security.Cryptography.SHA256]::Create()
@@ -46,7 +51,13 @@ try {
 } finally { $archive.Dispose() }
 $product = Get-Content -LiteralPath (Join-Path $stage 'product.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($product.name -ne 'Cute-Partner' -or $product.version -ne $release.version) { throw 'Unexpected product metadata.' }
-foreach ($required in @('apps\desktop\launch.ps1', 'apps\desktop\tools\start.cjs', 'apps\desktop\node_modules\electron\dist\electron.exe', 'characters\default\model\character.model3.json')) {
+$files = @('apps\desktop\launch.ps1', 'apps\desktop\tools\start.cjs', 'apps\desktop\node_modules\electron\dist\electron.exe')
+if ([version]$product.version -lt [version]'1.1.0') {
+  $files += 'characters\default\model\character.model3.json'
+} else {
+  $files += @('Start-Cute-Partner.cmd', 'characters\default\model\b-r01.model3.json', 'characters\default\model\b-r01\head-v3.moc3')
+}
+foreach ($required in $files) {
   if (-not (Test-Path -LiteralPath (Join-Path $stage $required) -PathType Leaf)) { throw 'Incomplete desktop package.' }
 }
 Move-Item -LiteralPath $stage -Destination $target

@@ -1,9 +1,10 @@
 (() => {
   'use strict';
   const host = window.desktop, $ = id => document.getElementById(id); let page = 'settings', personaRevision;
+  const pages = ['settings', 'memory', 'voice', 'food', 'actions', 'singing'];
   function navigate(value, scroll = false) {
-    if (!['settings', 'memory', 'voice', 'food'].includes(value)) return; page = value;
-    for (const name of ['settings', 'memory', 'voice', 'food']) { $('page-' + name).hidden = name !== value; document.querySelector(`[data-page="${name}"]`).setAttribute('aria-selected', String(name === value)); }
+    if (!pages.includes(value)) return; page = value;
+    for (const name of pages) { $('page-' + name).hidden = name !== value; document.querySelector(`[data-page="${name}"]`).setAttribute('aria-selected', String(name === value)); }
     if (scroll) $('page-' + value).scrollIntoView({ block: 'start', behavior: 'smooth' });
     if (value === 'food') void window.foodPanel.open();
   }

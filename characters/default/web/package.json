@@ -1,6 +1,6 @@
 {
   "name": "cute-partner-character",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Cute-Partner default character parameter driver and SDK adapter"
