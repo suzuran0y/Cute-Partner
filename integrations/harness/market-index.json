@@ -15,7 +15,7 @@
         "en": "Install and launch a Windows Live2D desktop companion for conversation and tasks in the character window. Voice components are optional.",
         "zh": "安装并启动 Windows Live2D 桌面伙伴，直接与角色交流和处理任务；语音组件可选。"
       },
-      "icon": "https://raw.githubusercontent.com/suzuran0y/Cute-Partner/f42e49a6ab6c24a747dc6b35e44cf8f613297d85/apps/desktop/assets/character-icon.png",
+      "icon": "https://raw.githubusercontent.com/suzuran0y/Cute-Partner/8c97b6e4ff2fa81389b5150fbea56eb941dd9c17/apps/desktop/assets/character-icon.png",
       "author": "suzuran0y",
       "homepage": "https://github.com/suzuran0y/Cute-Partner",
       "repository": {
@@ -30,12 +30,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1793705728,
+          "version": "1.1.0",
+          "publishTimestamp": 1797667254,
           "source": {
             "type": "git",
             "url": "https://github.com/suzuran0y/Cute-Partner",
-            "commit": "f42e49a6ab6c24a747dc6b35e44cf8f613297d85",
+            "commit": "8c97b6e4ff2fa81389b5150fbea56eb941dd9c17",
             "path": "integrations/harness"
           },
           "engines": {
