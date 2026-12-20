@@ -1,6 +1,9 @@
 <a id="top"></a>
 
-# Cute-Partner
+<div align="center">
+  <img src="apps/desktop/assets/character-icon.png" width="256" alt="Cute-Partner app icon">
+  <h1>Cute-Partner</h1>
+  <p><strong>A hand with your work, a song for your break.</strong></p>
 
 [![Version](https://img.shields.io/badge/version-1.1.0-black)](CHANGELOG.md)
 [![Live2D](https://img.shields.io/badge/Live2D-Cubism-FF6699)](#sec54)
@@ -11,12 +14,16 @@
 [🇺🇸 English](README.md) | [🇨🇳 中文](README_CN.md)<br>
 🚀 Latest Update (ongoing): [v1.1.0 — 2026-12-19](https://github.com/suzuran0y/Cute-Partner/issues/1)
 
+</div>
+
+---
+
 **A Live2D companion for your Windows desktop.** Chat with 哦鲸鲸, save a memory or ask her to sort through your notes. When you take a break, pick a song for her to sing.
 
 <table align="center">
   <tr>
     <td align="center" width="50%"><img src="docs/media/b-r01-pointer.gif" alt="Her eyes and head follow the pointer as it circles her. She blinks and swishes her tail." width="252"></td>
-    <td align="center" width="50%"><img src="docs/media/character-codex-pet.gif" alt="Codex pet jumping" width="280"></td>
+    <td align="center" width="50%"><img src="docs/media/character-codex-pet.gif" alt="Codex pet jumping" width="252"></td>
   </tr>
   <tr>
     <td align="center"><em>Figure 1 – Live2D character</em></td>

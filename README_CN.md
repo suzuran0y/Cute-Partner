@@ -1,6 +1,9 @@
 <a id="top"></a>
 
-# Cute-Partner · 可爱的助手
+<div align="center">
+  <img src="apps/desktop/assets/character-icon.png" width="256" alt="哦鲸鲸">
+  <h1>Cute-Partner</h1>
+  <p><strong>忙时搭把手，闲时唱首歌。</strong></p>
 
 [![Version](https://img.shields.io/badge/version-1.1.0-black)](CHANGELOG.md)
 [![Live2D](https://img.shields.io/badge/Live2D-Cubism-FF6699)](#sec54)
@@ -11,12 +14,16 @@
 [🇨🇳 中文](README_CN.md) | [🇺🇸 English](README.md)<br>
 🚀 最新更新（活着）：[v1.1.0 — 2026-12-19](https://github.com/suzuran0y/Cute-Partner/issues/1)
 
+</div>
+
+---
+
 **一位住在 Windows 桌面的 Live2D 伙伴。** 和哦鲸鲸聊聊天，记下重要的小事，或把手头的资料交给她整理。休息时，挑一首歌让她唱给你听。
 
 <table align="center">
   <tr>
     <td align="center" width="50%"><img src="docs/media/b-r01-pointer.gif" alt="鼠标环绕哦鲸鲸，她跟着转动视线和头部，间或眨眼、摆尾" width="252"></td>
-    <td align="center" width="50%"><img src="docs/media/character-codex-pet.gif" alt="Codex 桌宠跳跃动画" width="280"></td>
+    <td align="center" width="50%"><img src="docs/media/character-codex-pet.gif" alt="Codex 桌宠跳跃动画" width="252"></td>
   </tr>
   <tr>
     <td align="center"><em>图 1 – Live2D 形态</em></td>
